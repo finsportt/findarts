@@ -204,7 +204,8 @@ dialog>button{width:100%;margin-top:12px}
   <label class="vol">Voimakkuus<input type="range" id="vol" min="0" max="100"></label>
   <div id="cl"></div>
   <h3>Laulut</h3><div id="sl"></div><label class="addb">Lisää oma laulu<input type="file" accept="audio/*" id="f-song" aria-label="Lisää oma laulu"></label>
-  <p id="cm" role="status">Laulut vaihtuvat ottelun aikana. Loppulaulu soi, kun ottelu päättyy: vaihda siihen esimerkiksi itse ostamasi Chase the Sun. Omat tiedostot jäävät vain tähän selaimeen.</p>
+  <h3>Omat äänet muille laitteille</h3><div class="two"><button id="px">Tallenna tiedostoon</button><label class="addb">Avaa tiedosto<input type="file" id="f-pack" aria-label="Avaa tallennetut äänet"></label></div>
+  <p id="cm" role="status">Laulut vaihtuvat ottelun aikana. Loppulaulu soi, kun ottelu päättyy: vaihda siihen esimerkiksi itse ostamasi Chase the Sun. Omat tiedostot jäävät tähän selaimeen. Saat ne toiseen laitteeseen, kun tallennat ne tiedostoon ja avaat sen siellä.</p>
   <button data-x>Sulje</button></dialog>
 <dialog id="std"><h2>Tilastot</h2><table class="st"></table><button data-x>Sulje</button></dialog>
 
@@ -281,42 +282,15 @@ function replay({cfg,ev}){
 }
 </script>
 <script>
-// ---------- Yleisö: äänet lasketaan selaimessa, omat tiedostot korvaavat ne ----------
+// ---------- Yleisö: valmiit äänet, omat tiedostot korvaavat ne ----------
 const SOUNDS=[['murmur','Taustasorina'],['cheer','Innostus'],['roar','Mylvintä'],['ooh','Ooooo'],['aww','Pettymys'],['final','Loppulaulu']];
-const SONGS=[['standup','Stand up if you love the darts'],['tables','Boring, boring tables'],['herewego','Here we go'],['saints','Oh when the darts go flying in']];
+const SONGS=[['westham','West Ham: Bubbles'],['sevennation','Seven Nation']];
 const Crowd=(()=>{
-  const SR=32000,VOW={o:[430,820,2500],a:[780,1250,2700],e:[560,1750,2600]},rnd=(a,b)=>a+Math.random()*(b-a);
+  const rnd=(a,b)=>a+Math.random()*(b-a);
   const buf={},own={},making={};let ctx,master,amb,react,on=true,vol=.7,ref=true,rvol=.9,rbus,ending=false,skip=[],order=[],mine=[],live=false,loop=null,songT=0,hushT=0,song=null,now=null,log=[];
 
-  function noise(c,sec){const b=c.createBuffer(1,sec*SR,SR),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;return b}
-  // Hallin kaiku
-  function room(c){
-    const out=c.createGain(),wet=c.createGain(),v=c.createConvolver(),ir=c.createBuffer(2,SR*1.6,SR);
-    for(let k=0;k<2;k++){const d=ir.getChannelData(k);let lp=0;for(let i=0;i<d.length;i++){lp+=((Math.random()*2-1)-lp)*.45;d[i]=lp*Math.exp(-i/SR*4)}}
-    v.buffer=ir;wet.gain.value=.55;out.connect(c.destination);out.connect(v);v.connect(wet);wet.connect(c.destination);return out;
-  }
-  const RECIPE={
-    murmur:[14,(c,o)=>{
-      for(let i=0;i<20;i++){
-        const s=c.createOscillator(),e=c.createGain(),p=c.createStereoPanner(),f0=rnd(95,235),far=rnd(.25,1);s.type='sawtooth';p.pan.value=rnd(-1,1);e.gain.setValueAtTime(0,0);
-        const F=[0,1].map(()=>{const b=c.createBiquadFilter();b.type='bandpass';b.Q.value=5;s.connect(b);b.connect(e);return b});e.connect(p);p.connect(o);
-        for(let t=rnd(0,1);t<13.6;){const l=rnd(.1,.26),v=VOW['oae'[Math.random()*3|0]];
-          F.forEach((b,k)=>b.frequency.setTargetAtTime(v[k]*rnd(.85,1.15),t,.03));s.frequency.setTargetAtTime(f0*rnd(.85,1.3),t,.05);
-          e.gain.setTargetAtTime(.2*far*rnd(.4,1),t,.025);e.gain.setTargetAtTime(0,t+l*.7,.03);t+=l+(Math.random()<.14?rnd(.4,1.4):0)}
-        s.start(0);s.stop(14);
-      }
-      const z=c.createBufferSource(),f=c.createBiquadFilter(),h=c.createGain();z.buffer=noise(c,3);z.loop=true;f.type='bandpass';f.frequency.value=480;f.Q.value=.5;h.gain.value=.09;z.connect(f);f.connect(h);h.connect(o);z.start();
-    }]
-  };
-  async function make(k){
-    const[len,f]=RECIPE[k],c=new OfflineAudioContext(2,len*SR,SR);f(c,room(c));const b=await c.startRendering();
-    let top=0;for(let i=0;i<2;i++)for(const v of b.getChannelData(i))top=Math.max(top,Math.abs(v));
-    const X=SR|0,L=b.length;for(let i=0;i<2;i++){const d=b.getChannelData(i);for(let j=0;j<L;j++)d[j]*=.9/top;
-      if(k==='murmur')for(let j=0;j<X;j++){const u=j/X;d[j]=d[j]*Math.sqrt(u)+d[L-X+j]*Math.sqrt(1-u)}}
-    return b;
-  }
-  // Taustasorina tehdään selaimessa, muut reaktiot ovat oikeita nauhoituksia
-  const get=k=>own[k]||buf[k]||(k==='final'?file('saints'):making[k]||(making[k]=(RECIPE[k]?make(k):file(k)).then(b=>buf[k]=b,e=>{delete making[k];throw e})));
+  // Yleisön äänet ovat oikeita nauhoituksia
+  const get=k=>own[k]||buf[k]||(k==='final'?file('saints'):making[k]||(making[k]=file(k).then(b=>buf[k]=b,e=>{delete making[k];throw e})));
   // Valmiit tiedostot: laulut ja tuomari
   const raw={};
   const bytes=n=>raw[n]||(raw[n]=fetch('audio/'+n,{cache:'no-cache'}).then(q=>{if(!q.ok)throw q.status;return q.arrayBuffer()}).catch(e=>{delete raw[n];throw e}));
@@ -356,8 +330,8 @@ const Crowd=(()=>{
   const quiet=(f=.4)=>{turn++;clearTimeout(hushT);if(now)now.stop(f);now=null};
   async function ambience(){
     if(!on||!live||loop||!wake())return;loop={stop(){}};const mine=loop;
-    await loadOwn();const b=await get('murmur');if(loop!==mine)return;
-    const lp=mine.v=voice(b,own.murmur?.5:.34,amb,2);mine.stop=f=>lp.stop(f);lp.s.loop=true;if(!own.murmur){lp.s.loopStart=0;lp.s.loopEnd=b.duration-1}
+    await loadOwn();let b;try{b=await get('murmur')}catch{if(loop===mine)loop=null;return}if(loop!==mine)return;
+    const lp=mine.v=voice(b,.5,amb,2);mine.stop=f=>lp.stop(f);lp.s.loop=true;if(!own.murmur){lp.s.loopStart=.5;lp.s.loopEnd=80.5}
     for(const k of['cheer','roar','ooh','aww'])try{await get(k)}catch{}if(loop===mine&&!song)songT=setTimeout(nextSong,3000);
   }
   // Laulut vuorottelevat satunnaisessa järjestyksessä, eikä sama tule kahdesti peräkkäin
@@ -391,6 +365,18 @@ const Crowd=(()=>{
   return{play,quiet,say,finale,get songs(){return[...SONGS,...mine]},
     async test(k){turn++;if(!wake())return;await loadOwn();try{const b=await songBuf(k);if(now)now.stop(.3);now=voice(b,.8,master,.05)}catch{}},
     async addSong(f){wake();const data=await f.arrayBuffer();await ctx.decodeAudioData(data.slice(0));const k='song-'+Date.now(),name=f.name.replace(/\.[^.]+$/,'').slice(0,40);await db('readwrite',s=>s.put({data,name},k));mine.push([k,name])},
+    // Omien äänten siirto toiseen laitteeseen yhtenä tiedostona
+    async pack(){
+      const b64=a=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result.split(',')[1]||'');r.onerror=()=>no(r.error);r.readAsDataURL(new Blob([a]))}),items=[];
+      for(const k of await db('readonly',s=>s.getAllKeys())){const a=await db('readonly',s=>s.get(k));items.push({k,name:a.name||'',data:await b64(a.data||a)})}
+      return items.length?new Blob([JSON.stringify({darts:'aanet',v:1,items})],{type:'application/json'}):null},
+    async unpack(f){
+      wake();const d=JSON.parse(await f.text());if(!d||d.darts!=='aanet'||!Array.isArray(d.items))throw new Error('muoto');await loadOwn();let n=0;
+      for(const q of d.items){const k=String(q.k),name=String(q.name||'Oma laulu').slice(0,40),song=k.startsWith('song');if(!song&&!SOUNDS.some(z=>z[0]===k))continue;
+        if(song&&mine.some(z=>z[0]===k||z[1]===name)){n++;continue}
+        const data=Uint8Array.from(atob(q.data),c=>c.charCodeAt(0)).buffer,b=await ctx.decodeAudioData(data.slice(0));
+        await db('readwrite',s=>s.put(song?{data,name}:data,k));if(song)mine.push([k,name]);else own[k]=b;n++}
+      if(live&&on){hush();ambience()}return n},
     async dropSong(k){mine=mine.filter(q=>q[0]!==k);await db('readwrite',s=>s.delete(k))},
     setRef(o,v,sk){ref=o;rvol=v;skip=sk;if(rbus)rbus.gain.setTargetAtTime(v,ctx.currentTime,.05);if(!o)hold()},get on(){return on},log,get:k=>get(k),hasOwn:k=>!!own[k],
     later(k,g,ms){clearTimeout(hushT);hushT=setTimeout(()=>play(k,g),ms)},
@@ -454,6 +440,9 @@ $('rvol').oninput=e=>{F.rvol=+e.target.value;setCrowd();save()};
 $('rt').onclick=()=>{if(F.ref!=='1'){F.ref='1';setCrowd();save()}Crowd.say(['180'])};
 $('sl').onclick=async e=>{const{p,r,o}=e.target.dataset;if(p)Crowd.test(p);if(r){await Crowd.dropSong(r);drawCrowd()}if(o){F.off=F.off.includes(o)?F.off.filter(k=>k!==o):[...F.off,o];setCrowd();save();drawCrowd()}};
 $('f-song').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{await Crowd.addSong(f);$('cm').textContent='Laulu lisätty kiertoon.';drawCrowd()}catch{$('cm').textContent='Laulua ei voitu lisätä. Kokeile MP3- tai WAV-tiedostoa.'}e.target.value=''};
+$('px').onclick=async()=>{try{const b=await Crowd.pack();if(!b){$('cm').textContent='Tässä selaimessa ei ole omia ääniä.';return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='omat-aanet.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000);$('cm').textContent='Äänet tallennettu tiedostoon omat-aanet.json. Avaa se toisella laitteella tästä samasta kohdasta.'}catch{$('cm').textContent='Tallennus ei onnistunut.'}};
+$('f-pack').onchange=async e=>{const f=e.target.files[0];if(!f)return;$('cm').textContent='Avaan ääniä…';try{const n=await Crowd.unpack(f);$('cm').textContent=n===1?'1 ääni käytössä.':n+' ääntä käytössä.'}catch{$('cm').textContent='Tiedostoa ei voitu avata. Valitse omat-aanet.json.'}drawCrowd();e.target.value=''};
 $('snd').onclick=$('snd2').onclick=e=>{const v=e.target.dataset.v;if(v){F.snd=v;setCrowd();save();if(view!=='setup')Crowd.stage(true)}};
 $('vol').oninput=e=>{F.vol=+e.target.value;setCrowd();save()};
 $('crb').onclick=$('crb2').onclick=async()=>{setCrowd();drawCrowd();$('crd').showModal();await Crowd.ready();drawCrowd()};
