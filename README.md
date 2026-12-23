@@ -1,4 +1,4 @@
-# Darts-laskuri
+# Findarts
 
 501-tikkapeli selaimeen: yksi tai kaksi pelaajaa, botit, legit ja setit, englanninkielinen tuomari, yleisö ja halutessa kamera, joka lukee tikat taulusta.
 
