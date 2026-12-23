@@ -87,22 +87,6 @@ input::placeholder{color:var(--mut)}
 .dart{animation:land .3s var(--ease) both;transform-box:fill-box;transform-origin:center}
 @keyframes land{from{transform:scale(4);opacity:0}}
 
-/* Tehosteet */
-#fx{position:fixed;inset:0;z-index:4;pointer-events:none;overflow:hidden;display:grid;align-content:center;font-family:var(--big)}
-#fx.small{position:absolute;inset:0;border-radius:20px}
-.ban{position:relative;background:var(--c);color:var(--t);padding:.12em .3em .16em;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:0 .16em;font-weight:800;font-style:italic;font-size:clamp(84px,24vw,120px);line-height:.9;animation:slam .45s var(--ease) both}
-.ban small{font-size:clamp(24px,.28em,60px);line-height:1;font-style:normal;font-weight:700;overflow-wrap:anywhere}
-.ban.word{grid-template-columns:1fr;font-size:clamp(44px,13vw,84px)}
-.big .ban{justify-content:center;grid-template-columns:auto;justify-items:center;font-size:min(46vw,62vh);line-height:.8;padding:.09em 0 .12em}
-.big .ban small{font-size:min(9.4vw,64px);margin-top:.35em}
-.big::before{content:"";position:absolute;inset:0;background:#04060ae0;animation:in .2s both}
-.big .strip{position:relative;height:14px;background:var(--s);animation:slide .5s .1s var(--ease) both}.big .strip:last-of-type{animation-name:slide2}
-#fx.out{opacity:0;transition:opacity .3s}
-.bit{position:absolute;top:-24px;width:11px;height:20px;animation:fall 2.6s linear both}
-@keyframes slam{from{transform:translateX(-105%) skewX(-10deg)}70%{transform:translateX(1.5%)}}
-@keyframes slide{from{transform:translateX(-100%)}}@keyframes slide2{from{transform:translateX(100%)}}@keyframes in{from{opacity:0}}
-@keyframes fall{to{transform:translate(var(--dx),110vh) rotate(var(--r))}}
-
 #over{min-height:100%;display:grid;grid-template-rows:auto 1fr}
 #wf{padding:40px 20px 32px;text-align:center;font-family:var(--big)}
 #wf h2{font-weight:800;font-size:clamp(44px,11vw,84px);line-height:1;overflow-wrap:anywhere}
@@ -159,10 +143,9 @@ dialog>button{width:100%;margin-top:12px}
  #form{padding:32px 24px 0;align-content:center}
  #game{grid-template:auto minmax(0,1fr)/minmax(0,1.7fr) minmax(300px,1fr);gap:14px;padding:16px 20px 20px;max-height:940px}
  .bar,#cs{grid-column:1/-1}.bar p{font-size:24px}#game.cam{grid-template-rows:auto auto minmax(0,1fr);max-height:960px}#game.cam #in{grid-template-rows:auto auto 1fr}
- #pl{gap:14px}.p,#fx.small{border-radius:28px}.in{padding:22px 26px}.p h2{font-size:clamp(30px,3.6vw,52px)}.p h2.lg{font-size:clamp(23px,2.6vw,38px)}.won{font-size:clamp(16px,1.5vw,21px)}
+ #pl{gap:14px}.p{border-radius:28px}.in{padding:22px 26px}.p h2{font-size:clamp(30px,3.6vw,52px)}.p h2.lg{font-size:clamp(23px,2.6vw,38px)}.won{font-size:clamp(16px,1.5vw,21px)}
  .hint{font-size:clamp(25px,2.7vw,40px);min-height:1.5em;padding:.2em .6em .25em;border-radius:14px}.avs{font-size:clamp(15px,1.3vw,18px);margin-top:18px}.avs b{font-size:clamp(28px,2.8vw,42px)}
  #in{grid-template-rows:auto auto 1fr}#keys button{height:auto;min-height:54px;font-size:40px}#keys .w{font-size:26px}
- .ban{font-size:clamp(120px,17vw,260px)}.ban.word{font-size:clamp(60px,8vw,120px)}
  dialog{margin:auto;border-radius:24px}
 }
 @media(prefers-reduced-motion:reduce){*,::view-transition-old(root),::view-transition-new(root){animation:none!important;transition:none!important}}
@@ -433,7 +416,7 @@ $('keys').innerHTML=[1,2,3,4,5,6,7,8,9].map(n=>`<button data-k="${n}">${n}</butt
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({F,M,view}))}catch{}};
 function show(v){
   const go=()=>{view=v;for(const s of ['setup','game','over','ph'])$(s).hidden=s!==v;scrollTo(0,0);if(v==='setup')drawSetup();if(v==='ph')drawLinks();save()};
-  fxOff();Crowd.stage(v==='game'||v==='over');
+  Crowd.stage(v==='game'||v==='over');
   if(v!==view&&document.startViewTransition&&!calm.matches)document.startViewTransition(go);else go();
 }
 
@@ -519,26 +502,11 @@ function drawEntry(){
   const ok=$('keys').lastElementChild;ok.textContent=entry||k?'Kirjaa':'Yli meni';ok.classList.toggle('go',!!(entry||k));
 }
 function fail(t){err=t;drawEntry();const e=$('ent');e.classList.remove('shake');void e.offsetWidth;e.classList.add('shake')}
-// Lähetyksen tehosteet: iso 180, bannerit satasista, legeistä ja ylimenoista
-let fxT=0;
-function fxOff(){clearTimeout(fxT);const f=$('fx');if(f)f.remove()}
-function fx(kind,who,a,b,ms){
-  fxOff();const f=document.createElement('div'),n=document.createElement('div'),t=document.createElement('small');f.id='fx';f.setAttribute('aria-hidden','true');f.className=kind==='big'?'big':'small';
-  n.className='ban'+(kind==='word'?' word':'');f.style.cssText=who?'--c:#fff;--t:var(--on);--s:var(--acc)':'--c:var(--acc);--t:#fff;--s:#fff';n.append(a);t.textContent=b;n.append(t);
-  if(kind==='big'){const s=()=>{const x=document.createElement('div');x.className='strip';return x};f.append(s(),n,s());
-    if(!calm.matches)for(let i=0;i<46;i++){const x=document.createElement('i');x.className='bit';x.style.cssText=`left:${Math.random()*100}%;background:${['#fff','#8fc0ff','#1257ff'][i%3]};--dx:${Math.random()*160-80}px;--r:${Math.random()*1400-700}deg;animation-delay:${(Math.random()*.9).toFixed(2)}s`;f.append(x)}}
-  else f.append(n);
-  (kind==='big'?document.body:$('pl')).append(f);fxT=setTimeout(()=>{f.classList.add('out');fxT=setTimeout(()=>f.remove(),320)},ms);
-}
 function add(e){
-  const before=S.P[S.cur].score,who=S.cur,nm=S.P[who].name;if(S.P[S.cur].bot==null)camDone();M.ev.push(e);entry=err='';save();draw();
+  const before=S.P[S.cur].score;if(S.P[S.cur].bot==null)camDone();M.ev.push(e);entry=err='';save();draw();
   if(S.winner>=0){Crowd.say(['match'],300);show('over');Crowd.finale();return}
   const p=S.P[S.cur],won=e.tot===before,need=p.bot==null&&!won&&checkout(p.score,3);
   Crowd.say([won?S.msg.includes('setin')?'set':'leg':e.tot?String(e.tot):'noscore',...(need?['require',String(p.score)]:[])],won?300:0);
-  if(won){const[x,y]=S.P,set=S.msg.includes('setin');fx('word',who,nm,set?`voitti setin. Setit ${x.sets}–${y.sets}`:`voitti legin. Legit ${x.legs}–${y.legs}`,2300)}
-  else if(e.tot===180)fx('big',who,'180',nm,2700);
-  else if(e.tot>=100)fx('num',who,String(e.tot),nm,1300);
-  else if(e.bust)fx('word',who,'Yli meni',nm,1200);
   botGo();camSync();
 }
 function submit(){
@@ -573,7 +541,6 @@ addEventListener('keydown',e=>{
 // Bottia vastaan kumotaan myös botin vastaheitto
 function canUndo(){return M.ev.some((_,i)=>!M.ev[i].d)}
 function undo(){
-  fxOff();
   // Kesken olevasta vuorosta poistetaan ensin viimeisin tikka
   if(view==='game'&&K.d.length){K.d.pop();K.edited=true;clearTimeout(K.timer);K.note='';Crowd.quiet();draw();return}
   if(!canUndo())return;stopBot();Crowd.quiet();Crowd.say([]);if(view==='over')Crowd.stage(false);
