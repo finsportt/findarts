@@ -315,7 +315,7 @@ function replay({cfg,ev}){
 </script>
 <script>
 // ---------- Yleisö: valmiit äänet, omat tiedostot korvaavat ne ----------
-const SOUNDS=[['murmur','Taustasorina'],['cheer','Innostus'],['roar','Mylvintä'],['ooh','Ooooo'],['aww','Pettymys'],['final','Loppulaulu']];
+const SOUNDS=[['murmur','Taustasorina'],['final','Loppulaulu']];
 const SONGS=[['westham','West Ham: Bubbles'],['sevennation','Seven Nation'],['katsomo1','Katsomo 1'],['katsomo2','Katsomo 2'],['katsomo3','Katsomo 3'],['katsomo4','Katsomo 4'],['katsomo5','Katsomo 5']];
 const Crowd=(()=>{
   const rnd=(a,b)=>a+Math.random()*(b-a);
@@ -354,9 +354,9 @@ const Crowd=(()=>{
   async function play(k,g=1,force){
     clearTimeout(hushT);if(!(on||force)||!wake())return;const id=++turn,asked=performance.now();log.push(k+' '+g);
     let b;try{await loadOwn();b=await get(k)}catch{return}if(id!==turn||!(on||force)||!force&&performance.now()-asked>1500)return;
-    if(now)now.stop(k==='ooh'?.5:.3);
-    const max=k==='roar'?14:k==='final'?600:7;now=voice(b,g,react,.03,max);if(!own[k]&&k!=='final')now.s.playbackRate.value=rnd(.96,1.05);const me=now;
-    if(k!=='final')duck(k==='ooh'?.35:.55,Math.min(b.duration,max)*.7);
+    if(now)now.stop(.3);
+    const max=k==='final'?600:7;now=voice(b,g,react,.03,max);const me=now;
+    if(k!=='final')duck(.55,Math.min(b.duration,max)*.7);
     if(b.duration>max)setTimeout(()=>me.stop(1.5),(max-1.5)*1000);
   }
   const quiet=(f=.4)=>{turn++;clearTimeout(hushT);if(now)now.stop(f);now=null};
@@ -364,7 +364,7 @@ const Crowd=(()=>{
     if(!on||!live||loop||!wake())return;loop={stop(){}};const mine=loop;
     await loadOwn();let b;try{b=await get('murmur')}catch{if(loop===mine)loop=null;return}if(loop!==mine)return;
     const lp=mine.v=voice(b,.5,amb,2);mine.stop=f=>lp.stop(f);lp.s.loop=true;if(!own.murmur){lp.s.loopStart=.5;lp.s.loopEnd=80.5}
-    for(const k of['cheer','roar','ooh','aww'])try{await get(k)}catch{}if(loop===mine&&!song)songT=setTimeout(nextSong,3000);
+    if(loop===mine&&!song)songT=setTimeout(nextSong,3000);
   }
   // Laulut vuorottelevat satunnaisessa järjestyksessä, eikä sama tule kahdesti peräkkäin
   function pick(){
@@ -393,7 +393,7 @@ const Crowd=(()=>{
       for(const b of B){if(id!==call)return;talk=voice(b,1,rbus,.005);duck(.4,b.duration);under(b.duration);await new Promise(q=>setTimeout(q,(b.duration-.12)*1000))}
     }catch{}
   }
-  function finale(){ending=true;clearTimeout(songT);if(song)song.stop(1);song=null;clearTimeout(hushT);hushT=setTimeout(()=>play('final',.8),6500)}
+  function finale(){ending=true;clearTimeout(songT);if(song)song.stop(1);song=null;clearTimeout(hushT);hushT=setTimeout(()=>play('final',.8),2600)}
   return{play,quiet,say,finale,get songs(){return[...SONGS,...mine]},
     async test(k){turn++;if(!wake())return;await loadOwn();try{const b=await songBuf(k);if(now)now.stop(.3);now=voice(b,.8,master,.05)}catch{}},
     async addSong(f){wake();const data=await f.arrayBuffer();await ctx.decodeAudioData(data.slice(0));const k='song-'+Date.now(),name=f.name.replace(/\.[^.]+$/,'').slice(0,40);await db('readwrite',s=>s.put({data,name},k));mine.push([k,name])},
@@ -411,7 +411,6 @@ const Crowd=(()=>{
       if(live&&on){hush();ambience()}return n},
     async dropSong(k){mine=mine.filter(q=>q[0]!==k);await db('readwrite',s=>s.delete(k))},
     setRef(o,v,sk){ref=o;rvol=v;skip=sk;if(rbus)rbus.gain.setTargetAtTime(v,ctx.currentTime,.05);if(!o)hold()},get on(){return on},log,get:k=>get(k),hasOwn:k=>!!own[k],
-    later(k,g,ms){clearTimeout(hushT);hushT=setTimeout(()=>play(k,g),ms)},
     set(o,v){on=o;vol=v;if(master)master.gain.setTargetAtTime(v,ctx.currentTime,.05);if(!on){hush();quiet()}},
     stage(v){live=v;if(v&&ending){ending=false;quiet(.8)}if(v)ambience();else{ending=false;hush();quiet(.8);hold()}},
     ready:async()=>{if(wake())await loadOwn()},
@@ -534,21 +533,6 @@ function drawEntry(){
   const ok=$('keys').lastElementChild;ok.textContent=entry||k?'Kirjaa':'Yli meni';ok.classList.toggle('go',!!(entry||k));
 }
 function fail(t){err=t;drawEntry();const e=$('ent');e.classList.remove('shake');void e.offsetWidth;e.classList.add('shake')}
-const onDouble=r=>r===50||r<=40&&r>1&&r%2===0;
-// Koko vuoron reaktio, kun yksittäisiä tikkoja ei nähty
-function react(tot,before,bust){
-  if(tot===before)Crowd.play('roar');
-  else if(bust||onDouble(before))Crowd.play('aww',.8);
-  else if(tot===180)Crowd.play('roar');
-  else if(tot>=60)Crowd.play('cheer',tot>=140?1:tot>=100?.7:.4);
-  else Crowd.quiet(1);
-}
-function reactDart(d=live.d.slice(0,live.n)){
-  const t=d.at(-1),p=S.P[S.cur],r=p.score-d.reduce((a,x)=>a+value(x),0),was=r+value(t),big=d.filter(x=>x.n===20&&x.m===3).length;
-  if(r===0&&t.m===2)Crowd.play('roar');
-  else if(r<2||onDouble(was))Crowd.play('aww',.8);
-  else if(t.n===20&&t.m===3)big===3?Crowd.play('roar'):Crowd.play('cheer',big===2?.85:.45);
-}
 // Lähetyksen tehosteet: iso 180, bannerit satasista, legeistä ja ylimenoista
 let fxT=0;
 function fxOff(){clearTimeout(fxT);const f=$('fx');if(f)f.remove()}
@@ -560,13 +544,11 @@ function fx(kind,who,a,b,ms){
   else f.append(n);
   (kind==='big'?document.body:$('pl')).append(f);fxT=setTimeout(()=>{f.classList.add('out');fxT=setTimeout(()=>f.remove(),320)},ms);
 }
-function add(e,heard){
+function add(e){
   const before=S.P[S.cur].score,who=S.cur,nm=S.P[who].name;if(S.P[S.cur].bot==null)camDone();M.ev.push(e);entry=err='';save();draw();
-  if(!heard)react(e.tot,before,e.bust);
   if(S.winner>=0){Crowd.say(['match'],300);show('over');Crowd.finale();return}
   const p=S.P[S.cur],won=e.tot===before,need=p.bot==null&&!won&&checkout(p.score,3);
   Crowd.say([won?S.msg.includes('setin')?'set':'leg':e.tot?String(e.tot):'noscore',...(need?['require',String(p.score)]:[])],won?300:0);
-  if(p.bot==null&&onDouble(p.score))Crowd.later('ooh',1,need?3600:2000);
   if(won){const[x,y]=S.P,set=S.msg.includes('setin');fx('word',who,nm,set?`voitti setin. Setit ${x.sets}–${y.sets}`:`voitti legin. Legit ${x.legs}–${y.legs}`,2300)}
   else if(e.tot===180)fx('big',who,'180',nm,2700);
   else if(e.tot>=100)fx('num',who,String(e.tot),nm,1300);
@@ -620,19 +602,18 @@ function botGo(){
   stopBot();if(view==='setup'&&!M||S.winner>=0)return;
   const p=S.P[S.cur];if(p.bot==null)return;
   K.d=[];live={...botTurn(p.score,LEVELS[p.bot].sd),n:0};draw();
-  const wait=ms=>{if(!live.n&&F.ref==='1')ms+=500;const r=p.score-live.d.slice(0,live.n).reduce((a,x)=>a+value(x),0);
-    if(Crowd.on&&onDouble(r)){Crowd.later('ooh',1,live.n?500:300);ms=live.n?3600:3300}timer=setTimeout(next,ms)};
-  const next=()=>{live.n++;draw();reactDart();if(live.n<live.d.length)wait(750);else timer=setTimeout(()=>botEnd(true),1300)};
+  const wait=ms=>{if(!live.n&&F.ref==='1')ms+=500;timer=setTimeout(next,ms)};
+  const next=()=>{live.n++;draw();if(live.n<live.d.length)wait(750);else timer=setTimeout(()=>botEnd(),1300)};
   wait(900);
 }
-function botEnd(heard){if(!live)return;const{tot,k,d,bust}=live;stopBot();add({tot,k,d,...(bust?{bust}:{})},heard)}
+function botEnd(){if(!live)return;const{tot,k,d,bust}=live;stopBot();add({tot,k,d,...(bust?{bust}:{})})}
 function drawBot(){
   const d=live?live.d.slice(0,live.n):[],g=$('bot').querySelector('.ds');
   while(g.children.length>d.length)g.lastChild.remove();
   for(let i=g.children.length;i<d.length;i++)g.insertAdjacentHTML('beforeend',`<g transform="translate(${d[i].x} ${d[i].y})"><g class="dart"><circle r="9" fill="#fff" stroke="#1c1614" stroke-width="3"/><circle r="3.2" fill="#1c1614"/></g></g>`);
   all('#bs span').forEach((s,i)=>s.textContent=d[i]?lab(d[i]):'');
 }
-$('skip').onclick=()=>botEnd(false);
+$('skip').onclick=()=>botEnd();
 
 // ---------- Tilastot ja lopetus ----------
 function table(){
@@ -684,7 +665,6 @@ function camMerge(list){
   const add=K.edited?all.slice(K.seen):all.slice(old);
   if(K.edited)K.d=K.d.concat(add).slice(0,3);else K.d=all;
   K.seen=all.length;
-  if(K.d.length>old){const t=tally(K.d,S.P[S.cur].score);if(old<t.n){reactDart(K.d.slice(0,t.n));if(!t.full&&onDouble(t.left))Crowd.later('ooh',1,600)}}
 }
 const clean=q=>q&&Number.isFinite(q.id)&&Array.isArray(q.d)?{id:q.id,d:q.d.slice(0,3).filter(d=>Array.isArray(d)&&(ORDER.includes(d[0])||d[0]===25||d[0]===0)&&[1,2,3].includes(d[1])&&!(d[0]===25&&d[1]===3)).map(d=>[d[0],d[0]?d[1]:1,d[2]?1:0])}:null;
 function camState(s){
