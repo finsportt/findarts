@@ -38,9 +38,9 @@ h1,h2,p{margin:0}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 input{width:100%;background:var(--soft);padding:12px 16px;min-height:54px}
 input::placeholder{color:var(--mut)}
-#lv{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
-#lv button{text-align:left;padding:9px 14px;display:grid;gap:1px;font:700 23px/1.1 var(--big)}
-#lv small{font:400 14px/1.3 Barlow,sans-serif;color:var(--mut)}
+#lv{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+#lv button{padding:9px 4px;display:grid;gap:2px;font:700 20px/1.1 var(--big)}
+#lv small{font:500 15px/1.3 Barlow,sans-serif;color:var(--mut)}
 #lv [aria-pressed=true]{background:var(--plate);color:var(--on)}#lv [aria-pressed=true] small{color:#574a5c}
 .step{display:flex;align-items:center;gap:8px}
 .step span{flex:1}
@@ -156,7 +156,7 @@ dialog>button{width:100%;margin-top:12px}
   <form id="form">
     <div class="seg" id="mode"><button type="button" data-v="1">Against a bot</button><button type="button" data-v="2">Two players</button></div>
     <div class="f"><span>Players</span><div class="two" id="nm"><input id="n0" maxlength="14" placeholder="Player 1" aria-label="Player 1 name" autocomplete="off"><input id="n1" maxlength="14" placeholder="Player 2" aria-label="Player 2 name" autocomplete="off"></div></div>
-    <fieldset class="f" id="lvf"><legend>Bot level</legend><div id="lv"></div></fieldset>
+    <fieldset class="f" id="lvf"><legend>Bot level and three-dart average</legend><div id="lv"></div></fieldset>
     <fieldset class="f"><legend>Match length</legend>
       <div class="seg" id="fmt"><button type="button" data-v="legs">Legs</button><button type="button" data-v="sets">Sets</button></div>
       <div class="step" id="sS"><span>Sets to win</span><button type="button" data-d="-1" aria-label="Fewer sets">−</button><b></b><button type="button" data-d="1" aria-label="More sets">+</button></div>
@@ -219,8 +219,10 @@ dialog>button{width:100%;margin-top:12px}
 // ---------- Pelin säännöt: ei riipu sivusta ----------
 const ORDER=[20,1,18,4,13,6,10,15,2,17,3,19,7,16,8,11,14,9,12,5];
 const IMPOSSIBLE=[163,166,169,172,173,175,176,178,179];
-// sd = hajonta millimetreinä, avg = simuloitu kolmen tikan keskiarvo
-const LEVELS=[{name:'Beginner',avg:30,sd:25.8},{name:'Casual player',avg:42,sd:19.2},{name:'Club player',avg:55,sd:14.6},{name:'Contender',avg:70,sd:11},{name:'Professional',avg:87,sd:8.1},{name:'World class',avg:100,sd:6.3}];
+// Botit viiden pisteen välein: taso 1 keskiarvo 25–30, taso 16 100–105. sd = hajonta millimetreinä
+const LEVELS=[24.8,21.4,18.9,16.9,15.2,13.8,12.7,11.6,10.7,9.8,8.9,8.2,7.5,6.8,6.2,5.7].map((sd,i)=>({name:'Bot level '+(i+1),lo:25+i*5,sd}));
+// Botti tarkentuu tai väljenee hieman ottelun aikana, jotta keskiarvo pysyy lähellä tason väliä
+const botSd=(l,p)=>{const m=l.lo+2.5,d=p.darts;return d?l.sd*Math.min(1.7,Math.max(.6,Math.exp(4*d/(d+15)*(p.pts/d*3-m)/m))):l.sd};
 const lab=d=>!d.n?'Miss':d.n===25?(d.m===2?'Bull':'25'):['','','D','T'][d.m]+d.n;
 const value=d=>d.n*d.m;
 
@@ -396,7 +398,7 @@ const Crowd=(()=>{
 {
 const $=i=>document.getElementById(i),all=(s,r=document)=>[...r.querySelectorAll(s)],KEY='darts-501';
 const calm=matchMedia('(prefers-reduced-motion:reduce)');
-let F={mode:'1',names:['',''],lv:1,fmt:'legs',legs:3,sets:3,setLegs:3,beg:'0',snd:'1',vol:70,ref:'1',rvol:90,off:[],cam:'0',code:''};
+let F={mode:'1',names:['',''],lv:3,lvs:0,fmt:'legs',legs:3,sets:3,setLegs:3,beg:'0',snd:'1',vol:70,ref:'1',rvol:90,off:[],cam:'0',code:''};
 let M=null,S=null,view='setup',entry='',err='',live=null,timer=0,raf=[0,0],shown=[501,501];
 
 // Taulu oikeissa mittasuhteissa, millimetreinä
@@ -409,7 +411,7 @@ let M=null,S=null,view='setup',entry='',err='',live=null,timer=0,raf=[0,0],shown
   ORDER.forEach((n,i)=>{const[x,y]=pt(196,i*18).split(' ');h+=`<text x="${x}" y="${+y+11}">${n}</text>`});
   all('.board').forEach(b=>b.innerHTML=h+'</g><g class="ds"></g>');
 }
-$('lv').innerHTML=LEVELS.map((l,i)=>`<button type="button" data-v="${i}">${l.name}<small>average about ${l.avg}</small></button>`).join('');
+$('lv').innerHTML=LEVELS.map((l,i)=>`<button type="button" data-v="${i}">Level ${i+1}<small>${l.lo}–${l.lo+5}</small></button>`).join('');
 $('quick').innerHTML=[26,45,60,85,100,140].map(n=>`<button data-q="${n}">${n}</button>`).join('');
 $('keys').innerHTML=[1,2,3,4,5,6,7,8,9].map(n=>`<button data-k="${n}">${n}</button>`).join('')+'<button data-k="del" class="w">Delete</button><button data-k="0">0</button><button data-k="ok" class="w go"></button>';
 
@@ -554,7 +556,7 @@ function stopBot(){clearTimeout(timer);live=null}
 function botGo(){
   stopBot();if(view==='setup'&&!M||S.winner>=0)return;
   const p=S.P[S.cur];if(p.bot==null)return;
-  K.d=[];live={...botTurn(p.score,LEVELS[p.bot].sd),n:0};draw();
+  K.d=[];live={...botTurn(p.score,botSd(LEVELS[p.bot],p)),n:0};draw();
   const wait=ms=>{if(!live.n&&F.ref==='1')ms+=500;timer=setTimeout(next,ms)};
   const next=()=>{live.n++;draw();if(live.n<live.d.length)wait(750);else timer=setTimeout(()=>botEnd(),1300)};
   wait(900);
@@ -730,7 +732,9 @@ const hot=null;
 if(hot&&hot.snapshot)hot.snapshot(()=>({F,M,view,entry}));
 function start(d){
   d=d||{};if(!d.F)try{d=JSON.parse(localStorage.getItem(KEY))||{}}catch{d={}}
-  if(d.F)F={...F,...d.F};if(okM(d.M))M=d.M;entry=d.entry||'';
+  if(d.F)F={...F,...d.F};if(okM(d.M))M=d.M;
+  // Vanhat kuusi tasoa uusiin numeroihin
+  if(!F.lvs){const n=[1,3,6,9,12,15];if(d.F)F.lv=n[F.lv]??3;if(M)for(const q of M.cfg.players)if(q.bot!=null){q.bot=n[q.bot]??3;q.name=LEVELS[q.bot].name}F.lvs=1;save()}entry=d.entry||'';
   setCrowd();drawSetup();
   const hc=hashCode();if(hc||d.view==='ph'&&F.pcode){camView(hc||F.pcode);return}
   camMode();
