@@ -1,7 +1,7 @@
 {
  "name": "Findarts",
  "short_name": "Findarts",
- "lang": "fi",
+ "lang": "en",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",

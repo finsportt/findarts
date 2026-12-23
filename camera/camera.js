@@ -45,10 +45,10 @@ input[type=range]{width:100%;min-height:44px;accent-color:var(--acc)}
 `;
 const HTML=`
 <section id="start">
-  <ol><li>Laita puhelin telineeseen niin, että koko taulu näkyy ja täyttää suurimman osan kuvasta.</li><li>Ota tikat pois taulusta.</li><li>Käynnistä kamera. Sovellus etsii taulun itse ja piirtää sen päälle siniset viivat.</li><li>Heitä normaalilla rytmillä. Napauta tulosta, jos se on väärin.</li></ol>
-  <button class="go" id="cam">Käynnistä kamera</button>
-  <label class="btn" hidden>Kokeile valokuvilla<input type="file" id="files" accept="image/*" multiple></label>
-  <p class="mut">Kuva käsitellään vain tällä laitteella. Peliin lähtevät vain tulokset.</p>
+  <ol><li>Put the phone on a stand so that the whole board is visible and fills most of the picture.</li><li>Take the darts out of the board.</li><li>Start the camera. The app finds the board by itself and draws blue lines over it.</li><li>Throw at your normal pace. Tap a score if it is wrong.</li></ol>
+  <button class="go" id="cam">Start camera</button>
+  <label class="btn" hidden>Try with photos<input type="file" id="files" accept="image/*" multiple></label>
+  <p class="mut">The picture is processed only on this device. Only the scores are sent to the game.</p>
   <p id="err" role="alert"></p>
 </section>
 <section id="work" hidden>
@@ -59,26 +59,26 @@ const HTML=`
   </div>
   <div id="side">
     <p id="st" role="status"></p>
-    <div id="calb" class="row"><button id="shot">Kohdista käsin</button><button class="go" id="ok">Taulu on tyhjä, aloita</button></div>
+    <div id="calb" class="row"><button id="shot">Align by hand</button><button class="go" id="ok">Board is empty, start</button></div>
     <div id="play" style="display:none;gap:14px">
       <div id="now"></div>
       <div id="sum"></div>
-      <div class="row"><button id="clr">Uusi vuoro</button><button id="recal">Kohdista uudelleen</button></div>
-      <div id="acc"><span>Kone oikeassa<br><span class="mut" id="acn"></span></span><b id="acp"></b></div>
+      <div class="row"><button id="clr">New turn</button><button id="recal">Align again</button></div>
+      <div id="acc"><span>Camera was right<br><span class="mut" id="acn"></span></span><b id="acp"></b></div>
       <div id="hist"></div>
-      <div id="sn"><p class="mut">Mitä kone näki viimeksi</p><canvas id="snap"></canvas></div>
-      <div class="row"><button id="copy">Kopioi raportti</button><button id="zero">Nollaa tulokset</button><button id="bp">Äänimerkki: päällä</button></div>
+      <div id="sn"><p class="mut">What the camera last saw</p><canvas id="snap"></canvas></div>
+      <div class="row"><button id="copy">Copy report</button><button id="zero">Reset results</button><button id="bp">Beep: on</button></div>
     </div>
-    <button id="stop">Lopeta</button>
+    <button id="stop">Stop</button>
   </div>
 </section>
-<dialog id="pick"><h2>Mihin tikka osui?</h2><div id="mul"><button data-m="1">Yksi</button><button data-m="2">Tupla</button><button data-m="3">Tripla</button></div><div id="num"></div><div class="row"><button id="ins">Ennen tätä puuttuu tikka</button><button id="del">Ei tikkaa</button><button id="cls">Peruuta</button></div></dialog>`;
+<dialog id="pick"><h2>Where did the dart land?</h2><div id="mul"><button data-m="1">Single</button><button data-m="2">Double</button><button data-m="3">Treble</button></div><div id="num"></div><div class="row"><button id="ins">A dart is missing before this</button><button id="del">No dart</button><button id="cls">Cancel</button></div></dialog>`;
 let lastId=0;const fresh=()=>({id:lastId=Math.max(Date.now(),lastId+1),d:[]});
 // host: elementti, johon kamera piirretään. onState(tila) kutsutaan aina, kun jokin muuttuu.
 export function createCamera(host,onState){
 const root=host.attachShadow({mode:'open'});root.innerHTML=`<style>${CSS}</style>${HTML}`;
 const $=i=>root.getElementById(i),KEY='darts-501-kamera',view=$('view'),vc=view.getContext('2d'),vid=$('vid');
-const lab=d=>!d.n?'Huti':d.n===25?(d.m===2?'Bull':'25'):['','','D','T'][d.m]+d.n,val=d=>d.n*d.m;
+const lab=d=>!d.n?'Miss':d.n===25?(d.m===2?'Bull':'25'):['','','D','T'][d.m]+d.n,val=d=>d.n*d.m;
 let mode='',photos=null,raw=document.createElement('canvas'),im=null,pts=null,H=null,dim='',marks=[],mask=null,turns=[fresh()],timer=0,stream=null,edit=null,mult=1,drag=-1,lock=null,unused=0;
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s){turns=(s.turns||turns).map(q=>({...fresh(),...q}));pts=s.pts;dim=s.dim}}catch{}
 // Pelille lähtevä tila: nykyinen ja edellinen vuoro kokonaan, joten yksittäisen viestin katoaminen ei haittaa
@@ -109,8 +109,8 @@ const okH=q=>q&&q.hit>.6&&q.res<.75;
 function result(){
   setRR(H&&H.rr?H.rr:RINGS.slice());
   if(H){const a=proj(H.h,-170,0),b=proj(H.h,170,0),c=proj(H.h,0,-170),d=proj(H.h,0,170);size.mm=(Math.min(Math.hypot(a[0]-b[0],a[1]-b[1]),Math.hypot(c[0]-d[0],c[1]-d[1]))/340).toFixed(2)}
-  $('ok').disabled=!H;if(H){pts=CORNERS.map(c=>proj(H.h,...c));dim=im.w+'x'+im.h}$('stage').classList.toggle('hand',hand);$('shot').textContent=hand?'Etsi taulu itse':'Kohdista käsin';
-  say(H?'Taulu löytyi. '+(size.mm<1.7?'Se näkyy pienenä: siirrä puhelinta lähemmäs, niin tunnistus tarkentuu.':'Tarkista, että siniset viivat ovat taulun viivojen päällä.'):hand?'Vedä punaiset renkaat tuplarenkaan ulkoreunaan: 20|1 on numeroiden 20 ja 1 rajalla.':'Etsin taulua. Koko taulun pitää näkyä kuvassa.');save();drawCal();
+  $('ok').disabled=!H;if(H){pts=CORNERS.map(c=>proj(H.h,...c));dim=im.w+'x'+im.h}$('stage').classList.toggle('hand',hand);$('shot').textContent=hand?'Find the board automatically':'Align by hand';
+  say(H?'Board found. '+(size.mm<1.7?'It looks small: move the phone closer for better accuracy.':'Check that the blue lines sit on the lines of the board.'):hand?'Drag the red circles to the outer edge of the double ring: 20|1 is the border between 20 and 1.':'Looking for the board. The whole board must be visible.');save();drawCal();
 }
 function fit(){const h=homog(CORNERS,pts);H=h&&refine(im,h);if(!okH(H))H=null;result()}
 function search(){
@@ -119,7 +119,7 @@ function search(){
 // Etsii taulua elävästä kuvasta, kunnes se löytyy
 function hunt(){clearTimeout(timer);if(mode!=='cal'||photos||hand)return;timer=setTimeout(()=>{if(mode!=='cal'||hand)return;try{if(alive()){frame();search()}}catch(e){oops(e)}hunt()},H?2500:500)}
 function calibrate(byHand=false){
-  clearTimeout(timer);mode='cal';hand=byHand;$('calb').hidden=false;$('play').style.display='none';$('ok').textContent=photos?'Lue kuvat':'Taulu on tyhjä, aloita';
+  clearTimeout(timer);mode='cal';hand=byHand;$('calb').hidden=false;$('play').style.display='none';$('ok').textContent=photos?'Read photos':'Board is empty, start';
   if(hand){if(!pts||dim!==im.w+'x'+im.h){const q=Math.min(im.w,im.h)*.33;pts=CORNERS.map(([x,y])=>[im.w/2+x/170*q,im.h/2+y/170*q]);dim=im.w+'x'+im.h}fit()}
   else{H=null;result();setTimeout(()=>{if(mode==='cal'&&!hand){search();hunt()}},60)}
 }
@@ -165,9 +165,9 @@ function apply(r){
   else if(r.t==='dart'){for(const d of r.d){const q=score(d.x,d.y);marks.push(d);if(turn().d.length<3)turn().d.push({n:q.n,m:q.m,auto:lab(q),u:q.u})}mask=r.b;drawBoard(r);beep()}
   save();render();return r;
 }
-const TXT={empty:'Taulu on tyhjä. Heitä!',busy:'Joku on taulun edessä.',none:'Valmis seuraavaan tikkaan.',removed:'Ota loputkin tikat pois.',full:'Ota tikat pois taulusta.',lost:'Taulu ei näy kunnolla. Odotan.'};
+const TXT={empty:'Board is empty. Throw!',busy:'Someone is in front of the board.',none:'Ready for the next dart.',removed:'Remove the remaining darts.',full:'Take the darts out of the board.',lost:'The board is not clearly visible. Waiting.'};
 async function begin(){
-  mode='wait';say('Valmistelen.');const h=H.h.slice();
+  mode='wait';say('Getting ready.');const h=H.h.slice();
   const copy={data:im.data.slice(),w:im.w,h:im.h};let r=await send({do:'init',im,h});
   // Jos selain esti oman säikeen, sama lasketaan tässä sivussa
   if(r.t!=='ready'&&local)r=await send({do:'init',im:copy,h});im={w:copy.w,h:copy.h};if(r.t!=='ready'){oops(r.err||'aloitus');calibrate();return}
@@ -175,10 +175,10 @@ async function begin(){
   if(photos)runPhotos();else{say(TXT.empty);small=seen=null;quiet=0;floor=99;since=performance.now();checks=0;shots=0;loop()}
 }
 async function runPhotos(){
-  for(let i=1;i<photos.length;i++){say(`Luen kuvaa ${i+1}/${photos.length}`);await new Promise(r=>setTimeout(r,60));if(mode!=='run')return;
-    try{const p=await createImageBitmap(photos[i]);grab(p,p.width,p.height)}catch{say(`Kuvaa ${i+1} ei voitu avata.`);return}
-    const r=apply(await send({do:'step',im}));im={w:raw.width,h:raw.height};if(r.t==='lost'){say(`Kuvassa ${i+1} taulu ei osunut kohdistukseen.`);return}await new Promise(r=>setTimeout(r,500))}
-  say('Kuvat on luettu. Napauta tulosta, jos se on väärin.');
+  for(let i=1;i<photos.length;i++){say(`Reading photo ${i+1}/${photos.length}`);await new Promise(r=>setTimeout(r,60));if(mode!=='run')return;
+    try{const p=await createImageBitmap(photos[i]);grab(p,p.width,p.height)}catch{say(`Photo ${i+1} could not be opened.`);return}
+    const r=apply(await send({do:'step',im}));im={w:raw.width,h:raw.height};if(r.t==='lost'){say(`The board in photo ${i+1} did not match the alignment.`);return}await new Promise(r=>setTimeout(r,500))}
+  say('The photos have been read. Tap a score if it is wrong.');
 }
 let small=null,seen=null,quiet=0;const sc=document.createElement('canvas'),sx=sc.getContext('2d',{willReadFrequently:true});
 const diff=(a,b,t)=>{let n=0;for(let i=1;i<a.length;i+=4)if(Math.abs(a[i]-b[i])>t)n++;return n};
@@ -189,7 +189,7 @@ const oops=e=>{errs=String(e&&e.message||e).slice(0,120);console.error(e)};
 function pulse(){
   if(!stream)return;const n=performance.now();if(vid.currentTime!==lastT){lastT=vid.currentTime;lastMove=n;frames++}
   if(n-fpsT>1000){fps=frames;frames=0;fpsT=n;const bad=n-lastMove>1800,l=$('live');l.className=bad?'bad':'ok';
-    l.lastElementChild.textContent=errs?'Virhe: '+errs:bad?'Kamerakuva on pysähtynyt. Yritän jatkaa.':`Suora kuva ${vid.videoWidth}×${vid.videoHeight}`+(mode==='run'?`, tarkistuksia ${checks}`:'');
+    l.lastElementChild.textContent=errs?'Error: '+errs:bad?'The camera picture has frozen. Trying to continue.':`Live picture ${vid.videoWidth}×${vid.videoHeight}`+(mode==='run'?`, checks ${checks}`:'');
     if(bad&&n-kick>3000){kick=n;vid.play().catch(()=>{});if(n-lastMove>7000)restart()}}
   requestAnimationFrame(pulse);
 }
@@ -204,11 +204,11 @@ function pile(){if(!stack){acc.width=vid.videoWidth;acc.height=vid.videoHeight}a
 function shoot(s){
   const w=acc.width,h=acc.height;im={data:ax.getImageData(0,0,w,h).data,w,h};stack=0;seen=s;since=performance.now();shots++;
   const m={do:'step',im};im={w,h};
-  send(m).then(r=>{if(mode!=='run')return;checks++;apply(r);say(r.t==='dart'?(r.full?'Kolme tikkaa. Ota tikat pois.':r.d.map((_,i)=>lab(turn().d.at(i-r.d.length))).join(', ')+'. Heitä!'):TXT[r.t]);if(r.t==='lost'||r.t==='busy'||r.again)seen=null;note(r)});
+  send(m).then(r=>{if(mode!=='run')return;checks++;apply(r);say(r.t==='dart'?(r.full?'Three darts. Take them out.':r.d.map((_,i)=>lab(turn().d.at(i-r.d.length))).join(', ')+'. Throw!'):TXT[r.t]);if(r.t==='lost'||r.t==='busy'||r.again)seen=null;note(r)});
 }
 let still=null;
 // Tapahtumaloki raporttiin: mitä kone päätteli jokaisesta kuvasta
-let logs=[];const CODE={empty:'tyhjä',busy:'peitossa',none:'ei uutta',removed:'poisto',full:'täynnä',lost:'hukassa',dart:'tikka'};
+let logs=[];const CODE={empty:'empty',busy:'covered',none:'no change',removed:'removed',full:'full',lost:'lost',dart:'dart'};
 function note(r){const s=Math.round((performance.now()-t00)/1000),d=r.d?' '+r.d.map(d=>`${lab(score(d.x,d.y))}(${Math.round(d.x)},${Math.round(d.y)})`).join('+'):'',i=r.i?` ${r.i.a}%/${r.i.k}`:'',x=(CODE[r.t]||r.t)+d;
   const l=logs.at(-1);if(l&&l.x===x&&!r.d){l.c++;l.i=i}else logs.push({s,x,i,c:1});if(logs.length>140)logs.shift()}
 const t00=performance.now();
@@ -222,7 +222,7 @@ function watch(){
   floor=mv<floor?mv:floor+Math.min(1,(mv-floor)*.01);
   if(mv>Math.max(10,floor*2+8)){
     // Seuraava tikka osui kesken kuvan oton: käytetään jo saadut kuvat
-    if(stack&&still)shoot(still);stack=0;quiet=0;still=null;if(mv>px*.012)say('Liikettä taululla.');return}
+    if(stack&&still)shoot(still);stack=0;quiet=0;still=null;if(mv>px*.012)say('Movement at the board.');return}
   quiet++;
   if(stack){pile();if(stack>=3)shoot(s);return}
   const changed=!seen||diff(seen,s,18)>Math.max(5,floor*1.5);
@@ -233,24 +233,24 @@ function watch(){
 const wrong=d=>d.auto!==lab(d);
 function render(){
   tell();
-  const t=turn().d;$('now').innerHTML=[0,1,2].map(i=>{const d=t[i];return`<button data-t="${turns.length-1}" data-i="${i}" class="${d?wrong(d)?'fix':d.u?'un':'has':''}" aria-label="Tikka ${i+1}: ${d?lab(d):'ei vielä'}">${d?lab(d):'–'}<small>${d?wrong(d)?'korjattu':d.u?'tarkista':'':'tikka '+(i+1)}</small></button>`}).join('');
-  $('sum').innerHTML=t.reduce((a,d)=>a+val(d),0)+'<small>pistettä</small>';
-  const all=turns.flatMap(q=>q.d),ok=all.filter(d=>!wrong(d)).length;$('acn').textContent=all.length?`${ok} / ${all.length} tikkaa`:'Ei vielä heittoja';$('acp').textContent=all.length?Math.round(ok/all.length*100)+' %':'–';
+  const t=turn().d;$('now').innerHTML=[0,1,2].map(i=>{const d=t[i];return`<button data-t="${turns.length-1}" data-i="${i}" class="${d?wrong(d)?'fix':d.u?'un':'has':''}" aria-label="Dart ${i+1}: ${d?lab(d):'not yet'}">${d?lab(d):'–'}<small>${d?wrong(d)?'corrected':d.u?'check':'':'dart '+(i+1)}</small></button>`}).join('');
+  $('sum').innerHTML=t.reduce((a,d)=>a+val(d),0)+'<small>points</small>';
+  const all=turns.flatMap(q=>q.d),ok=all.filter(d=>!wrong(d)).length;$('acn').textContent=all.length?`${ok} / ${all.length} darts`:'No throws yet';$('acp').textContent=all.length?Math.round(ok/all.length*100)+' %':'–';
   $('hist').innerHTML=turns.slice(0,-1).map((q,i)=>[q,i]).slice(-8).reverse().map(([q,i])=>`<div>${q.d.map((d,j)=>`<button data-t="${i}" data-i="${j}" class="${wrong(d)?'fix':''}">${lab(d)}</button>`).join('')}<b>${q.d.reduce((a,d)=>a+val(d),0)}</b></div>`).join('');
 }
-$('num').innerHTML=[...Array(20)].map((_,i)=>`<button data-n="${i+1}">${i+1}</button>`).join('')+'<button data-n="25" style="grid-column:span 3">25 / Bull</button><button data-n="0" style="grid-column:span 2">Huti</button>';
+$('num').innerHTML=[...Array(20)].map((_,i)=>`<button data-n="${i+1}">${i+1}</button>`).join('')+'<button data-n="25" style="grid-column:span 3">25 / Bull</button><button data-n="0" style="grid-column:span 2">Miss</button>';
 const mul=()=>{for(const b of $('mul').children)b.setAttribute('aria-pressed',+b.dataset.m===mult)};
 $('now').onclick=$('hist').onclick=e=>{const b=e.target.closest('[data-i]');if(!b)return;const q=turns[+b.dataset.t],i=Math.min(+b.dataset.i,q.d.length);edit=[q,i];mult=q.d[i]?q.d[i].m:1;mul();$('del').hidden=!q.d[i];$('ins').hidden=!q.d[i]||q.d.length>2;$('pick').showModal()};
 $('mul').onclick=e=>{if(e.target.dataset.m){mult=+e.target.dataset.m;mul()}};
-$('ins').onclick=()=>{edit[2]=true;$('ins').hidden=$('del').hidden=true;$('pick').querySelector('h2').textContent='Mikä tikka puuttui?'};
-$('pick').addEventListener('close',()=>{$('pick').querySelector('h2').textContent='Mihin tikka osui?'});
-$('num').onclick=e=>{if(e.target.dataset.n==null)return;const n=+e.target.dataset.n,m=n===0?1:n===25?Math.min(2,mult):mult,[q,i,add]=edit;if(add)q.d.splice(i,0,{auto:'ei nähnyt',n,m});else q.d[i]={...(q.d[i]||{auto:'ei nähnyt'}),n,m};$('pick').close();save();render()};
+$('ins').onclick=()=>{edit[2]=true;$('ins').hidden=$('del').hidden=true;$('pick').querySelector('h2').textContent='Which dart was missing?'};
+$('pick').addEventListener('close',()=>{$('pick').querySelector('h2').textContent='Where did the dart land?'});
+$('num').onclick=e=>{if(e.target.dataset.n==null)return;const n=+e.target.dataset.n,m=n===0?1:n===25?Math.min(2,mult):mult,[q,i,add]=edit;if(add)q.d.splice(i,0,{auto:'not seen',n,m});else q.d[i]={...(q.d[i]||{auto:'not seen'}),n,m};$('pick').close();save();render()};
 $('del').onclick=()=>{edit[0].d.splice(edit[1],1);$('pick').close();save();render()};
 $('cls').onclick=()=>$('pick').close();
-const clear=$('clr').onclick=async force=>{endTurn();save();render();if(mode==='run'&&stream){frame();const now=performance.now(),m={do:'clear',im,h:H.h,force:force===true||now-($('clr').last||-1e9)<8000};$('clr').last=now;im={w:im.w,h:im.h};stack=0;const r=await send(m);marks=[];apply(r);note(r);say(r.t==='empty'?TXT.empty:r.t==='full'?'Ota tikat pois taulusta. Jos taulu on jo tyhjä, paina Uusi vuoro vielä kerran.':TXT[r.t])}};
-$('bp').onclick=()=>{sound=!sound;$('bp').textContent='Äänimerkki: '+(sound?'päällä':'pois');beep()};
+const clear=$('clr').onclick=async force=>{endTurn();save();render();if(mode==='run'&&stream){frame();const now=performance.now(),m={do:'clear',im,h:H.h,force:force===true||now-($('clr').last||-1e9)<8000};$('clr').last=now;im={w:im.w,h:im.h};stack=0;const r=await send(m);marks=[];apply(r);note(r);say(r.t==='empty'?TXT.empty:r.t==='full'?'Take the darts out of the board. If it is already empty, press New turn once more.':TXT[r.t])}};
+$('bp').onclick=()=>{sound=!sound;$('bp').textContent='Beep: '+(sound?'on':'off');beep()};
 $('zero').onclick=()=>{turns=[turn()];save();render()};
-$('copy').onclick=async()=>{const t='Darts-kamera\n'+turns.filter(q=>q.d.length).map(q=>q.d.map(d=>wrong(d)?`${lab(d)} (kone: ${d.auto})`:lab(d)).join(', ')).join('\n')+`\n${$('acn').textContent}, kuva ${dim}, ${fps} k/s, tarkistuksia ${checks}, ${ms} ms, kuvia ${shots}, taulu ${size.mm||'?'} px/mm, renkaat ${RR.map(v=>v.toFixed(1)).join('/')}, kohina ${Math.round(floor)}${H?`, kohdistus ${H.res.toFixed(2)}/${H.hit.toFixed(2)}`:''}${errs?', virhe '+errs:''}, tila: ${$('st').textContent}\nLoki: ${logs.map(l=>l.s+'s '+l.x+(l.c>1?'×'+l.c:'')+l.i).join('; ')}`;try{await navigator.clipboard.writeText(t);$('copy').textContent='Kopioitu'}catch{$('copy').textContent='Kopiointi ei onnistunut'}setTimeout(()=>$('copy').textContent='Kopioi raportti',1800)};
+$('copy').onclick=async()=>{const t='Darts camera\n'+turns.filter(q=>q.d.length).map(q=>q.d.map(d=>wrong(d)?`${lab(d)} (camera: ${d.auto})`:lab(d)).join(', ')).join('\n')+`\n${$('acn').textContent}, picture ${dim}, ${fps} fps, checks ${checks}, ${ms} ms, pictures ${shots}, board ${size.mm||'?'} px/mm, rings ${RR.map(v=>v.toFixed(1)).join('/')}, noise ${Math.round(floor)}${H?`, alignment ${H.res.toFixed(2)}/${H.hit.toFixed(2)}`:''}${errs?', error '+errs:''}, status: ${$('st').textContent}\nLog: ${logs.map(l=>l.s+'s '+l.x+(l.c>1?'×'+l.c:'')+l.i).join('; ')}`;try{await navigator.clipboard.writeText(t);$('copy').textContent='Copied'}catch{$('copy').textContent='Copying failed'}setTimeout(()=>$('copy').textContent='Copy report',1800)};
 
 // ---------- Kamera ja kuvat ----------
 const WANT={audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080}}};
@@ -258,18 +258,18 @@ function open(){$('live').hidden=!!photos;$('start').hidden=true;$('work').hidde
 $('cam').onclick=async()=>{
   $('err').textContent='';photos=null;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch{}
   try{if(!navigator.mediaDevices)throw{name:'NotAllowedError'};stream=await navigator.mediaDevices.getUserMedia(WANT)}
-  catch(e){$('err').textContent=e.name==='NotFoundError'?'Kameraa ei löytynyt tästä laitteesta.':'Kameraa ei saatu käyttöön. Jos annoit luvan ja sivu latautui uudelleen, paina nappia vielä kerran. Muiden sovellusten sisäisessä selaimessa kamera ei aina toimi, joten avaa sivu puhelimen Safarissa.';return}
-  $('start').hidden=true;$('work').hidden=false;$('calb').hidden=true;$('play').style.display='none';vid.hidden=false;vid.muted=true;say('Käynnistän kameraa.');
+  catch(e){$('err').textContent=e.name==='NotFoundError'?'No camera was found on this device.':'The camera could not be used. If you gave permission and the page reloaded, press the button once more. The camera may not work in the built-in browsers of other apps, so open the page in Safari on your phone.';return}
+  $('start').hidden=true;$('work').hidden=false;$('calb').hidden=true;$('play').style.display='none';vid.hidden=false;vid.muted=true;say('Starting the camera.');
   vid.srcObject=stream;try{await vid.play()}catch{}
   for(let i=0;i<40&&!vid.videoWidth;i++)await new Promise(r=>setTimeout(r,100));await new Promise(r=>setTimeout(r,500));
-  if(!vid.videoWidth){$('stop').onclick();$('err').textContent='Kamerasta ei tullut kuvaa. Yritä uudelleen.';return}
+  if(!vid.videoWidth){$('stop').onclick();$('err').textContent='There was no picture from the camera. Try again.';return}
   const tr=stream.getVideoTracks()[0],c=tr.getCapabilities?tr.getCapabilities():{};$('zl').hidden=!(c.zoom&&c.zoom.max>c.zoom.min);
   if(c.zoom){const z=$('zoom');z.min=c.zoom.min;z.max=Math.min(c.zoom.max,5);z.step=.1;z.value=tr.getSettings().zoom||1;z.onchange=async()=>{try{await tr.applyConstraints({advanced:[{zoom:+z.value}]})}catch{}setTimeout(()=>{pts=null;frame();calibrate()},500)}}
   try{lock=await navigator.wakeLock.request('screen')}catch{}
   errs='';lastMove=performance.now();requestAnimationFrame(pulse);frame();open();
 };
-$('files').onchange=async e=>{const f=[...e.target.files];e.target.value='';if(f.length<2){$('err').textContent='Valitse vähintään kaksi kuvaa: tyhjä taulu ja taulu, jossa on tikka.';return}
-  f.sort((a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true}));photos=f;try{const p=await createImageBitmap(f[0]);grab(p,p.width,p.height)}catch{$('err').textContent='Kuvaa ei voitu avata.';return}open()};
+$('files').onchange=async e=>{const f=[...e.target.files];e.target.value='';if(f.length<2){$('err').textContent='Choose at least two photos: an empty board and a board with a dart in it.';return}
+  f.sort((a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true}));photos=f;try{const p=await createImageBitmap(f[0]);grab(p,p.width,p.height)}catch{$('err').textContent='The photo could not be opened.';return}open()};
 function halt(){setTimeout(tell);clearTimeout(timer);mode='';if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;vid.srcObject=null;if(lock)lock.release().catch(()=>{});lock=null}
 $('shot').onclick=()=>{if(!photos)frame();if(hand)pts=null;calibrate(!hand)};
 $('ok').onclick=()=>{clearTimeout(timer);if(!photos){frame();const q=refine(im,H.h);if(okH(q)){H=q;setRR(q.rr)}}begin()};

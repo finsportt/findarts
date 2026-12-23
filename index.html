@@ -1,8 +1,8 @@
 <!DOCTYPE html>
-<html lang="fi"><head><meta charset="utf-8">
+<html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Findarts</title>
-<meta name="description" content="501-tikkapeli: laske pisteet, pelaa bottia vastaan tai anna kameran lukea tikat.">
+<meta name="description" content="501 darts scorer: keep score, play against a bot or let a camera read the darts.">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-180.png"><link rel="apple-touch-icon" href="icon-180.png"><meta name="theme-color" content="#07080b">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><script src="camera/yhteys.js"></script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,800&family=Barlow:wght@400;500;600;700&display=swap">
@@ -154,74 +154,74 @@ dialog>button{width:100%;margin-top:12px}
 <section id="setup">
   <div class="hero"><div class="vs"></div><h1><span>501</span><small></small></h1><div class="vs"></div></div>
   <form id="form">
-    <div class="seg" id="mode"><button type="button" data-v="1">Bottia vastaan</button><button type="button" data-v="2">Kaksi pelaajaa</button></div>
-    <div class="f"><span>Pelaajat</span><div class="two" id="nm"><input id="n0" maxlength="14" placeholder="Pelaaja 1" aria-label="Pelaajan 1 nimi" autocomplete="off"><input id="n1" maxlength="14" placeholder="Pelaaja 2" aria-label="Pelaajan 2 nimi" autocomplete="off"></div></div>
-    <fieldset class="f" id="lvf"><legend>Botin taso</legend><div id="lv"></div></fieldset>
-    <fieldset class="f"><legend>Ottelun pituus</legend>
-      <div class="seg" id="fmt"><button type="button" data-v="legs">Legit</button><button type="button" data-v="sets">Setit</button></div>
-      <div class="step" id="sS"><span>Settejä voittoon</span><button type="button" data-d="-1" aria-label="Vähemmän settejä">−</button><b></b><button type="button" data-d="1" aria-label="Enemmän settejä">+</button></div>
-      <div class="step" id="sL"><span></span><button type="button" data-d="-1" aria-label="Vähemmän legejä">−</button><b></b><button type="button" data-d="1" aria-label="Enemmän legejä">+</button></div>
+    <div class="seg" id="mode"><button type="button" data-v="1">Against a bot</button><button type="button" data-v="2">Two players</button></div>
+    <div class="f"><span>Players</span><div class="two" id="nm"><input id="n0" maxlength="14" placeholder="Player 1" aria-label="Player 1 name" autocomplete="off"><input id="n1" maxlength="14" placeholder="Player 2" aria-label="Player 2 name" autocomplete="off"></div></div>
+    <fieldset class="f" id="lvf"><legend>Bot level</legend><div id="lv"></div></fieldset>
+    <fieldset class="f"><legend>Match length</legend>
+      <div class="seg" id="fmt"><button type="button" data-v="legs">Legs</button><button type="button" data-v="sets">Sets</button></div>
+      <div class="step" id="sS"><span>Sets to win</span><button type="button" data-d="-1" aria-label="Fewer sets">−</button><b></b><button type="button" data-d="1" aria-label="More sets">+</button></div>
+      <div class="step" id="sL"><span></span><button type="button" data-d="-1" aria-label="Fewer legs">−</button><b></b><button type="button" data-d="1" aria-label="More legs">+</button></div>
     </fieldset>
-    <fieldset class="f"><legend>Aloittaja</legend><div class="seg" id="beg"><button type="button" data-v="0"></button><button type="button" data-v="1"></button><button type="button" data-v="r">Arvotaan</button></div></fieldset>
-    <fieldset class="f"><legend>Äänet</legend><div class="step"><span>Yleisö</span><div class="seg" id="snd"><button type="button" data-v="1">Päällä</button><button type="button" data-v="0">Pois</button></div></div><div class="step"><span>Tuomari englanniksi</span><div class="seg" id="rf"><button type="button" data-v="1">Päällä</button><button type="button" data-v="0">Pois</button></div></div><button type="button" id="crb2">Kuuntele ja säädä</button></fieldset>
-    <fieldset class="f"><legend>Tikkojen tunnistus kameralla</legend>
-      <div class="seg" id="cam"><button type="button" data-v="0">Pois</button><button type="button" data-v="1">Puhelimella</button><button type="button" data-v="2">Tällä laitteella</button></div>
+    <fieldset class="f"><legend>Who starts</legend><div class="seg" id="beg"><button type="button" data-v="0"></button><button type="button" data-v="1"></button><button type="button" data-v="r">Random</button></div></fieldset>
+    <fieldset class="f"><legend>Sound</legend><div class="step"><span>Crowd</span><div class="seg" id="snd"><button type="button" data-v="1">On</button><button type="button" data-v="0">Off</button></div></div><div class="step"><span>Referee</span><div class="seg" id="rf"><button type="button" data-v="1">On</button><button type="button" data-v="0">Off</button></div></div><button type="button" id="crb2">Listen and adjust</button></fieldset>
+    <fieldset class="f"><legend>Camera scoring</legend>
+      <div class="seg" id="cam"><button type="button" data-v="0">Off</button><button type="button" data-v="1">Phone</button><button type="button" data-v="2">This device</button></div>
       <div id="cp" hidden><div id="qr"></div><div><b id="code"></b><p class="link" id="cl1"></p></div>
-        <ol><li>Lue QR-koodi puhelimella ja avaa sivu Safarissa.</li><li>Tai avaa sama peli puhelimen Safarissa, paina valikossa Tämä laite kameraksi ja anna koodi.</li></ol></div>
-      <p class="mut" id="ch" hidden>Peli avaa kameran, kun aloitat. Laita laite telineeseen niin, että koko taulu näkyy.</p>
-      <button type="button" id="tocam">Tämä laite kameraksi</button>
+        <ol><li>Scan the QR code with your phone and open the page in Safari.</li><li>Or open the same game in Safari on your phone, tap Use this device as camera in the menu and enter the code.</li></ol></div>
+      <p class="mut" id="ch" hidden>The camera opens when you start the game. Put the device on a stand so that the whole board is visible.</p>
+      <button type="button" id="tocam">Use this device as camera</button>
     </fieldset>
-    <div class="foot"><button type="button" id="cont">Jatka kesken olevaa peliä</button><button class="go">Aloita peli</button></div>
+    <div class="foot"><button type="button" id="cont">Resume game</button><button class="go">Start game</button></div>
   </form>
 </section>
 
 <section id="game" hidden>
-  <div class="bar"><button id="menu">Valikko</button><p id="info"></p><button id="crb">Äänet</button><button id="stb">Tilastot</button></div>
-  <div id="cs" hidden><div id="cw" class="off"><button id="cwx">Takaisin peliin</button><div id="ch1"></div></div><p id="cst" role="status"></p><button id="cop">Kamera</button><button id="ccl">Taulu tyhjä</button></div>
+  <div class="bar"><button id="menu">Menu</button><p id="info"></p><button id="crb">Sound</button><button id="stb">Stats</button></div>
+  <div id="cs" hidden><div id="cw" class="off"><button id="cwx">Back to game</button><div id="ch1"></div></div><p id="cst" role="status"></p><button id="cop">Camera</button><button id="ccl">Board clear</button></div>
   <div id="pl"><div class="p p0"><div class="in"><h2></h2><p class="won"></p><p class="sc"></p><p class="hint"></p><p class="avs"></p></div></div><div class="p p1"><div class="in"><h2></h2><p class="won"></p><p class="sc"></p><p class="hint"></p><p class="avs"></p></div></div></div>
   <div id="in">
-    <div id="ent"><span id="val"></span><span id="note" role="status"></span><button id="undo">Kumoa</button></div>
+    <div id="ent"><span id="val"></span><span id="note" role="status"></span><button id="undo">Undo</button></div>
     <div id="ds" hidden></div>
     <div id="quick"></div>
     <div id="keys"></div>
   </div>
-  <div id="bot" hidden><svg class="board" viewBox="-226 -226 452 452" role="img" aria-label="Botin heitot tikkataululla"></svg><div id="bs"><span></span><span></span><span></span><button id="skip">Ohita</button></div></div>
+  <div id="bot" hidden><svg class="board" viewBox="-226 -226 452 452" role="img" aria-label="Bot's darts on the board"></svg><div id="bs"><span></span><span></span><span></span><button id="skip">Skip</button></div></div>
 </section>
 
 <section id="ph" hidden>
-  <div class="bar"><h2>Kamera pelille</h2><button id="phx">Valikko</button></div>
-  <form id="pw"><label for="pc">Anna koodi, joka näkyy pelissä</label><input id="pc" inputmode="numeric" maxlength="6" placeholder="000000" autocomplete="off"><button class="go">Yhdistä</button><p class="mut">Avaa sama sivu puhelimen selaimessa, esimerkiksi Safarissa.</p></form>
+  <div class="bar"><h2>Camera for a game</h2><button id="phx">Menu</button></div>
+  <form id="pw"><label for="pc">Enter the code shown in the game</label><input id="pc" inputmode="numeric" maxlength="6" placeholder="000000" autocomplete="off"><button class="go">Connect</button><p class="mut">Open the same page in your phone's browser, for example Safari.</p></form>
   <div id="pg" hidden><div><p class="link" id="cl2"></p><p id="pn"></p></div><b id="ps"></b></div>
   <div id="ch2" hidden></div>
 </section>
 
 <section id="over" hidden>
   <div id="wf"><h2></h2><p></p><small></small></div>
-  <div class="end"><div class="two"><button id="again" class="go">Revanssi</button><button id="menu2">Valikko</button></div><table class="st"></table><button id="undo2">Kumoa viimeinen heitto</button></div>
+  <div class="end"><div class="two"><button id="again" class="go">Rematch</button><button id="menu2">Menu</button></div><table class="st"></table><button id="undo2">Undo last throw</button></div>
 </section>
 
-<dialog id="ask"><h2>Monennella tikalla lopetit?</h2><div id="kd"></div><button data-x>Peruuta</button></dialog>
-<dialog id="dp"><h2>Mihin tikka osui?</h2><div id="dm"><button data-m="1">Yksi</button><button data-m="2">Tupla</button><button data-m="3">Tripla</button></div><div id="dn"></div><div class="two"><button id="di">Ennen tätä puuttuu tikka</button><button id="dd">Poista tikka</button></div><button data-x>Peruuta</button></dialog>
-<dialog id="crd"><h2>Äänet</h2>
-  <h3>Tuomari</h3><div class="seg" id="rf2"><button data-v="1">Päällä</button><button data-v="0">Pois</button></div>
-  <label class="vol">Voimakkuus<input type="range" id="rvol" min="0" max="100"></label><button id="rt">Kuuntele tuomaria</button>
-  <h3>Yleisö</h3>
-  <div class="seg" id="snd2"><button data-v="1">Päällä</button><button data-v="0">Pois</button></div>
-  <label class="vol">Voimakkuus<input type="range" id="vol" min="0" max="100"></label>
+<dialog id="ask"><h2>Which dart did you finish on?</h2><div id="kd"></div><button data-x>Cancel</button></dialog>
+<dialog id="dp"><h2>Where did the dart land?</h2><div id="dm"><button data-m="1">Single</button><button data-m="2">Double</button><button data-m="3">Treble</button></div><div id="dn"></div><div class="two"><button id="di">A dart is missing before this</button><button id="dd">Remove dart</button></div><button data-x>Cancel</button></dialog>
+<dialog id="crd"><h2>Sound</h2>
+  <h3>Referee</h3><div class="seg" id="rf2"><button data-v="1">On</button><button data-v="0">Off</button></div>
+  <label class="vol">Volume<input type="range" id="rvol" min="0" max="100"></label><button id="rt">Hear the referee</button>
+  <h3>Crowd</h3>
+  <div class="seg" id="snd2"><button data-v="1">On</button><button data-v="0">Off</button></div>
+  <label class="vol">Volume<input type="range" id="vol" min="0" max="100"></label>
   <div id="cl"></div>
-  <h3>Laulut</h3><div id="sl"></div><label class="addb">Lisää oma laulu<input type="file" accept="audio/*" id="f-song" aria-label="Lisää oma laulu"></label>
-  <h3>Omat äänet muille laitteille</h3><div class="two"><button id="px">Tallenna tiedostoon</button><label class="addb">Avaa tiedosto<input type="file" id="f-pack" aria-label="Avaa tallennetut äänet"></label></div>
-  <p id="cm" role="status">Laulut vaihtuvat ottelun aikana. Loppulaulu soi, kun ottelu päättyy: vaihda siihen esimerkiksi itse ostamasi Chase the Sun. Omat tiedostot jäävät tähän selaimeen. Saat ne toiseen laitteeseen, kun tallennat ne tiedostoon ja avaat sen siellä.</p>
-  <button data-x>Sulje</button></dialog>
-<dialog id="std"><h2>Tilastot</h2><table class="st"></table><button data-x>Sulje</button></dialog>
+  <h3>Songs</h3><div id="sl"></div><label class="addb">Add your own song<input type="file" accept="audio/*" id="f-song" aria-label="Add your own song"></label>
+  <h3>Your sounds on other devices</h3><div class="two"><button id="px">Save to file</button><label class="addb">Open file<input type="file" id="f-pack" aria-label="Open saved sounds"></label></div>
+  <p id="cm" role="status">Songs change during the match. The closing song plays when the match ends: you can replace it, for example with your own copy of Chase the Sun. Your files stay in this browser. To get them on another device, save them to a file and open it there.</p>
+  <button data-x>Close</button></dialog>
+<dialog id="std"><h2>Stats</h2><table class="st"></table><button data-x>Close</button></dialog>
 
 <script>
 // ---------- Pelin säännöt: ei riipu sivusta ----------
 const ORDER=[20,1,18,4,13,6,10,15,2,17,3,19,7,16,8,11,14,9,12,5];
 const IMPOSSIBLE=[163,166,169,172,173,175,176,178,179];
 // sd = hajonta millimetreinä, avg = simuloitu kolmen tikan keskiarvo
-const LEVELS=[{name:'Aloittelija',avg:30,sd:25.8},{name:'Harrastaja',avg:42,sd:19.2},{name:'Kerhopelaaja',avg:55,sd:14.6},{name:'Kilpapelaaja',avg:70,sd:11},{name:'Ammattilainen',avg:87,sd:8.1},{name:'Maailmanhuippu',avg:100,sd:6.3}];
-const lab=d=>!d.n?'Huti':d.n===25?(d.m===2?'Bull':'25'):['','','D','T'][d.m]+d.n;
+const LEVELS=[{name:'Beginner',avg:30,sd:25.8},{name:'Casual player',avg:42,sd:19.2},{name:'Club player',avg:55,sd:14.6},{name:'Contender',avg:70,sd:11},{name:'Professional',avg:87,sd:8.1},{name:'World class',avg:100,sd:6.3}];
+const lab=d=>!d.n?'Miss':d.n===25?(d.m===2?'Bull':'25'):['','','D','T'][d.m]+d.n;
 const value=d=>d.n*d.m;
 
 const SETUPS=[],ENDS=[];
@@ -272,15 +272,15 @@ function replay({cfg,ev}){
   const s={P,cur:cfg.first,leg:1,set:1,winner:-1,msg:''};let legFirst=cfg.first,setFirst=cfg.first;
   for(const e of ev){
     if(s.winner>=0)break;
-    const p=P[s.cur];s.msg=e.bust?p.name+': yli meni':'';
-    p.score-=e.tot;p.pts+=e.tot;p.darts+=e.k;p.ld+=e.k;p.lt++;p.last=e.bust?'yli':e.tot;p.hi=Math.max(p.hi,e.tot);
+    const p=P[s.cur];s.msg=e.bust?p.name+': bust':'';
+    p.score-=e.tot;p.pts+=e.tot;p.darts+=e.k;p.ld+=e.k;p.lt++;p.last=e.bust?'bust':e.tot;p.hi=Math.max(p.hi,e.tot);
     if(p.lt<4){p.p9+=e.tot;p.d9+=e.k}
     if(e.tot===180)p.c180++;else if(e.tot>=140)p.c140++;else if(e.tot>=100)p.c100++;
     if(p.score){s.cur=1-s.cur;continue}
     p.co=Math.max(p.co,e.tot);p.best=p.best?Math.min(p.best,p.ld):p.ld;p.legs++;p.allLegs++;
     let setWon=false;
     if(p.legs>=cfg.legs){p.sets++;setWon=true;if(p.sets>=cfg.sets){s.winner=s.cur;break}}
-    s.msg=p.name+(setWon?' voitti setin':' voitti legin');
+    s.msg=p.name+(setWon?' won the set':' won the leg');
     if(setWon){s.set++;s.leg=1;P.forEach(q=>q.legs=0);legFirst=setFirst=1-setFirst}else{s.leg++;legFirst=1-legFirst}
     s.cur=legFirst;P.forEach(q=>{q.score=501;q.ld=q.lt=0;q.last=null});
   }
@@ -289,8 +289,8 @@ function replay({cfg,ev}){
 </script>
 <script>
 // ---------- Yleisö: valmiit äänet, omat tiedostot korvaavat ne ----------
-const SOUNDS=[['murmur','Taustasorina'],['final','Loppulaulu']];
-const SONGS=[['westham','West Ham: Bubbles'],['sevennation','Seven Nation'],['katsomo1','Katsomo 1'],['katsomo2','Katsomo 2'],['katsomo3','Katsomo 3'],['katsomo4','Katsomo 4'],['katsomo5','Katsomo 5']];
+const SOUNDS=[['murmur','Crowd noise'],['final','Closing song']];
+const SONGS=[['westham','West Ham: Bubbles'],['sevennation','Seven Nation'],['katsomo1','Crowd song 1'],['katsomo2','Crowd song 2'],['katsomo3','Crowd song 3'],['katsomo4','Crowd song 4'],['katsomo5','Crowd song 5']];
 const Crowd=(()=>{
   const rnd=(a,b)=>a+Math.random()*(b-a);
   const buf={},own={},making={};let ctx,master,amb,react,on=true,vol=.7,ref=true,rvol=.9,rbus,ending=false,skip=[],order=[],mine=[],live=false,loop=null,songT=0,hushT=0,song=null,now=null,log=[];
@@ -309,7 +309,7 @@ const Crowd=(()=>{
     r.onsuccess=()=>{const t=r.result.transaction('s',mode),q=f(t.objectStore('s'));t.oncomplete=()=>{ok(q.result);r.result.close()};t.onerror=()=>no(t.error)}});
   let loaded=null;
   const loadOwn=()=>loaded||(loaded=(async()=>{for(const[k]of SOUNDS)try{const a=await db('readonly',s=>s.get(k));if(a)own[k]=await ctx.decodeAudioData(a)}catch{}
-    try{mine=[];for(const k of await db('readonly',s=>s.getAllKeys()))if(String(k).startsWith('song'))mine.push([k,(await db('readonly',s=>s.get(k))).name||'Oma laulu'])}catch{}})());
+    try{mine=[];for(const k of await db('readonly',s=>s.getAllKeys()))if(String(k).startsWith('song'))mine.push([k,(await db('readonly',s=>s.get(k))).name||'My song'])}catch{}})());
 
   function wake(){
     if(!ctx){const A=window.AudioContext||window.webkitAudioContext;if(!A)return false;
@@ -378,7 +378,7 @@ const Crowd=(()=>{
       return items.length?new Blob([JSON.stringify({darts:'aanet',v:1,items})],{type:'application/json'}):null},
     async unpack(f){
       wake();const d=JSON.parse(await f.text());if(!d||d.darts!=='aanet'||!Array.isArray(d.items))throw new Error('muoto');await loadOwn();let n=0;
-      for(const q of d.items){const k=String(q.k),name=String(q.name||'Oma laulu').slice(0,40),song=k.startsWith('song');if(!song&&!SOUNDS.some(z=>z[0]===k))continue;
+      for(const q of d.items){const k=String(q.k),name=String(q.name||'My song').slice(0,40),song=k.startsWith('song');if(!song&&!SOUNDS.some(z=>z[0]===k))continue;
         if(song&&mine.some(z=>z[0]===k||z[1]===name)){n++;continue}
         const data=Uint8Array.from(atob(q.data),c=>c.charCodeAt(0)).buffer,b=await ctx.decodeAudioData(data.slice(0));
         await db('readwrite',s=>s.put(song?{data,name}:data,k));if(song)mine.push([k,name]);else own[k]=b;n++}
@@ -409,9 +409,9 @@ let M=null,S=null,view='setup',entry='',err='',live=null,timer=0,raf=[0,0],shown
   ORDER.forEach((n,i)=>{const[x,y]=pt(196,i*18).split(' ');h+=`<text x="${x}" y="${+y+11}">${n}</text>`});
   all('.board').forEach(b=>b.innerHTML=h+'</g><g class="ds"></g>');
 }
-$('lv').innerHTML=LEVELS.map((l,i)=>`<button type="button" data-v="${i}">${l.name}<small>keskiarvo noin ${l.avg}</small></button>`).join('');
+$('lv').innerHTML=LEVELS.map((l,i)=>`<button type="button" data-v="${i}">${l.name}<small>average about ${l.avg}</small></button>`).join('');
 $('quick').innerHTML=[26,45,60,85,100,140].map(n=>`<button data-q="${n}">${n}</button>`).join('');
-$('keys').innerHTML=[1,2,3,4,5,6,7,8,9].map(n=>`<button data-k="${n}">${n}</button>`).join('')+'<button data-k="del" class="w">Pyyhi</button><button data-k="0">0</button><button data-k="ok" class="w go"></button>';
+$('keys').innerHTML=[1,2,3,4,5,6,7,8,9].map(n=>`<button data-k="${n}">${n}</button>`).join('')+'<button data-k="del" class="w">Delete</button><button data-k="0">0</button><button data-k="ok" class="w go"></button>';
 
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({F,M,view}))}catch{}};
 function show(v){
@@ -428,48 +428,48 @@ function drawSetup(){
   $('lvf').hidden=!one;$('n1').hidden=one;$('nm').style.gridTemplateColumns=one?'1fr':'';
   F.names.forEach((n,i)=>{if($('n'+i).value!==n)$('n'+i).value=n});
   $('sS').hidden=!sets;$('sS').querySelector('b').textContent=F.sets;
-  $('sL').querySelector('span').textContent=sets?'Legejä setin voittoon':'Legejä voittoon';
+  $('sL').querySelector('span').textContent=sets?'Legs to win a set':'Legs to win';
   $('sL').querySelector('b').textContent=sets?F.setLegs:F.legs;
-  $('beg').children[0].textContent=F.names[0].trim()||'Pelaaja 1';
-  $('beg').children[1].textContent=one?'Botti':F.names[1].trim()||'Pelaaja 2';
-  const vs=all('.vs');vs[0].textContent=F.names[0].trim()||'Pelaaja 1';vs[1].textContent=one?LEVELS[F.lv].name:F.names[1].trim()||'Pelaaja 2';
-  document.querySelector('.hero small').textContent=sets?`${F.sets} ${F.sets===1?'setti':'settiä'} voittoon`:`${F.legs} ${F.legs===1?'legi':'legiä'} voittoon`;
+  $('beg').children[0].textContent=F.names[0].trim()||'Player 1';
+  $('beg').children[1].textContent=one?'Bot':F.names[1].trim()||'Player 2';
+  const vs=all('.vs');vs[0].textContent=F.names[0].trim()||'Player 1';vs[1].textContent=one?LEVELS[F.lv].name:F.names[1].trim()||'Player 2';
+  document.querySelector('.hero small').textContent=sets?`${F.sets} ${F.sets===1?'set':'sets'} to win`:`${F.legs} ${F.legs===1?'leg':'legs'} to win`;
   $('cont').hidden=!(M&&M.ev.length&&replay(M).winner<0);
 }
 for(const[id,k]of[['mode','mode'],['lv','lv'],['fmt','fmt'],['beg','beg']])$(id).onclick=e=>{const b=e.target.closest('button');if(b){F[k]=k==='lv'?+b.dataset.v:b.dataset.v;drawSetup();save()}};
 // Yleisön asetukset
 function setCrowd(){Crowd.setRef(F.ref==='1',F.rvol/100,F.off);press('rf',F.ref);press('rf2',F.ref);$('rvol').value=F.rvol;F.vol=+F.vol;Crowd.set(F.snd==='1',F.vol/100);press('snd',F.snd);press('snd2',F.snd);$('vol').value=F.vol}
-function drawCrowd(){$('cl').innerHTML=SOUNDS.map(([k,n])=>`<div><b>${n}<small>${Crowd.hasOwn(k)?'oma tiedosto':'valmis ääni'}</small></b><button data-p="${k}" aria-label="Kuuntele: ${n}">Kuuntele</button>${Crowd.hasOwn(k)?`<button data-r="${k}" aria-label="Poista oma ääni: ${n}">Poista</button>`:`<label>Vaihda<input type="file" accept="audio/*" id="f-${k}" data-f="${k}" aria-label="Vaihda ääni: ${n}"></label>`}</div>`).join('');
-  $('sl').innerHTML=Crowd.songs.map(([k,n])=>{const o=k.startsWith('song'),x=F.off.includes(k);return`<div><b>${esc(n)}<small>${o?'oma laulu':x?'ei soi':'soi vuorollaan'}</small></b><button data-p="${k}" aria-label="Kuuntele: ${esc(n)}">Kuuntele</button>${o?`<button data-r="${k}">Poista</button>`:`<button data-o="${k}" aria-pressed="${!x}">${x?'Ota mukaan':'Jätä pois'}</button>`}</div>`}).join('')}
+function drawCrowd(){$('cl').innerHTML=SOUNDS.map(([k,n])=>`<div><b>${n}<small>${Crowd.hasOwn(k)?'your file':'built-in sound'}</small></b><button data-p="${k}" aria-label="Listen: ${n}">Listen</button>${Crowd.hasOwn(k)?`<button data-r="${k}" aria-label="Remove your sound: ${n}">Remove</button>`:`<label>Replace<input type="file" accept="audio/*" id="f-${k}" data-f="${k}" aria-label="Replace sound: ${n}"></label>`}</div>`).join('');
+  $('sl').innerHTML=Crowd.songs.map(([k,n])=>{const o=k.startsWith('song'),x=F.off.includes(k);return`<div><b>${esc(n)}<small>${o?'your song':x?'off':'in rotation'}</small></b><button data-p="${k}" aria-label="Listen: ${esc(n)}">Listen</button>${o?`<button data-r="${k}">Remove</button>`:`<button data-o="${k}" aria-pressed="${!x}">${x?'Include':'Leave out'}</button>`}</div>`}).join('')}
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 $('rf').onclick=$('rf2').onclick=e=>{const v=e.target.dataset.v;if(v){F.ref=v;setCrowd();save()}};
 $('rvol').oninput=e=>{F.rvol=+e.target.value;setCrowd();save()};
 $('rt').onclick=()=>{if(F.ref!=='1'){F.ref='1';setCrowd();save()}Crowd.say(['180'])};
 $('sl').onclick=async e=>{const{p,r,o}=e.target.dataset;if(p)Crowd.test(p);if(r){await Crowd.dropSong(r);drawCrowd()}if(o){F.off=F.off.includes(o)?F.off.filter(k=>k!==o):[...F.off,o];setCrowd();save();drawCrowd()}};
-$('f-song').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{await Crowd.addSong(f);$('cm').textContent='Laulu lisätty kiertoon.';drawCrowd()}catch{$('cm').textContent='Laulua ei voitu lisätä. Kokeile MP3- tai WAV-tiedostoa.'}e.target.value=''};
-$('px').onclick=async()=>{try{const b=await Crowd.pack();if(!b){$('cm').textContent='Tässä selaimessa ei ole omia ääniä.';return}
-  const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='omat-aanet.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000);$('cm').textContent='Äänet tallennettu tiedostoon omat-aanet.json. Avaa se toisella laitteella tästä samasta kohdasta.'}catch{$('cm').textContent='Tallennus ei onnistunut.'}};
-$('f-pack').onchange=async e=>{const f=e.target.files[0];if(!f)return;$('cm').textContent='Avaan ääniä…';try{const n=await Crowd.unpack(f);$('cm').textContent=n===1?'1 ääni käytössä.':n+' ääntä käytössä.'}catch{$('cm').textContent='Tiedostoa ei voitu avata. Valitse omat-aanet.json.'}drawCrowd();e.target.value=''};
+$('f-song').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{await Crowd.addSong(f);$('cm').textContent='Song added to the rotation.';drawCrowd()}catch{$('cm').textContent='The song could not be added. Try an MP3 or WAV file.'}e.target.value=''};
+$('px').onclick=async()=>{try{const b=await Crowd.pack();if(!b){$('cm').textContent='There are no sounds of your own in this browser.';return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='my-sounds.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000);$('cm').textContent='Sounds saved to my-sounds.json. Open it on the other device from this same place.'}catch{$('cm').textContent='Saving failed.'}};
+$('f-pack').onchange=async e=>{const f=e.target.files[0];if(!f)return;$('cm').textContent='Opening sounds…';try{const n=await Crowd.unpack(f);$('cm').textContent=n===1?'1 sound in use.':n+' sounds in use.'}catch{$('cm').textContent='The file could not be opened. Choose my-sounds.json.'}drawCrowd();e.target.value=''};
 $('snd').onclick=$('snd2').onclick=e=>{const v=e.target.dataset.v;if(v){F.snd=v;setCrowd();save();if(view!=='setup')Crowd.stage(true)}};
 $('vol').oninput=e=>{F.vol=+e.target.value;setCrowd();save()};
 $('crb').onclick=$('crb2').onclick=async()=>{setCrowd();drawCrowd();$('crd').showModal();await Crowd.ready();drawCrowd()};
 $('crd').onclose=()=>{if(view!=='over')Crowd.quiet()};
 $('cl').onclick=async e=>{const{p,r}=e.target.dataset;if(p)Crowd.play(p,.9,true);if(r){await Crowd.drop(r);drawCrowd()}};
 $('cl').onchange=async e=>{const k=e.target.dataset.f,file=e.target.files&&e.target.files[0];if(!k||!file)return;
-  try{const kept=await Crowd.put(k,file);$('cm').textContent=kept?'Oma ääni käytössä.':'Ääni toimii nyt, mutta selain ei tallentanut sitä seuraavaa kertaa varten.';drawCrowd();Crowd.play(k,.9,true)}
-  catch{$('cm').textContent='Tiedostoa ei voitu avata. Kokeile MP3- tai WAV-tiedostoa.';e.target.value=''}};
+  try{const kept=await Crowd.put(k,file);$('cm').textContent=kept?'Your sound is in use.':'The sound works now, but the browser did not save it for next time.';drawCrowd();Crowd.play(k,.9,true)}
+  catch{$('cm').textContent='The file could not be opened. Try an MP3 or WAV file.';e.target.value=''}};
 const step=(k,e)=>{const d=+e.target.dataset.d;if(d){F[k]=Math.max(1,Math.min(15,F[k]+d));drawSetup();save()}};
 $('sS').onclick=e=>step('sets',e);
 $('sL').onclick=e=>step(F.fmt==='sets'?'setLegs':'legs',e);
 for(const i of[0,1])$('n'+i).oninput=e=>{F.names[i]=e.target.value;drawSetup();save()};
 $('form').onsubmit=e=>{e.preventDefault();
-  const nm=i=>F.names[i].trim()||'Pelaaja '+(i+1),sets=F.fmt==='sets';
+  const nm=i=>F.names[i].trim()||'Player '+(i+1),sets=F.fmt==='sets';
   begin({players:[{name:nm(0),bot:null},F.mode==='1'?{name:LEVELS[F.lv].name,bot:F.lv}:{name:nm(1),bot:null}],sets:sets?F.sets:1,legs:sets?F.setLegs:F.legs,bySets:sets,first:F.beg==='r'?Math.floor(Math.random()*2):+F.beg})};
 $('cont').onclick=()=>{show('game');draw();botGo();camOpen()};
 function begin(cfg){stopBot();camReset();M={cfg,ev:[]};entry=err='';shown=[501,501];document.activeElement?.blur();show('game');draw();Crowd.say(['gameon'],500);botGo();camOpen()}
 
 // ---------- Peli ----------
-const avg=(p,d)=>d?(p/d*3).toFixed(1).replace('.',','):'–';
+const avg=(p,d)=>d?(p/d*3).toFixed(1):'–';
 function count(i,to){
   const el=all('.sc')[i],from=shown[i];cancelAnimationFrame(raf[i]);shown[i]=to;
   if(from===to||calm.matches||document.hidden){el.textContent=to;return}
@@ -479,10 +479,10 @@ function count(i,to){
 const human=()=>M.cfg.players.findIndex(p=>p.bot==null);
 function draw(){
   S=replay(M);const c=M.cfg,over=S.winner>=0,bot=!over&&S.P[S.cur].bot!=null;
-  $('info').textContent=c.bySets?`Setti ${S.set}, legi ${S.leg}`:`Legi ${S.leg}, ${c.legs} voittoon`;
+  $('info').textContent=c.bySets?`Set ${S.set}, leg ${S.leg}`:`Leg ${S.leg}, first to ${c.legs}`;
   all('.p').forEach((el,i)=>{const p=S.P[i],on=!over&&i===S.cur,q=s=>el.querySelector(s);
     el.classList.toggle('on',on);
-    q('h2').textContent=p.name;q('h2').classList.toggle('lg',p.name.length>9);q('.won').innerHTML=(c.bySets?`<span>Setit <b>${p.sets}</b></span> `:'')+`<span>Legit <b>${p.legs}</b></span>`;q('.avs').innerHTML=`<span>Keskiarvo <b>${avg(p.pts,p.darts)}</b></span> <span>Viimeksi <b>${p.last??'–'}</b></span>`;
+    q('h2').textContent=p.name;q('h2').classList.toggle('lg',p.name.length>9);q('.won').innerHTML=(c.bySets?`<span>Sets <b>${p.sets}</b></span> `:'')+`<span>Legs <b>${p.legs}</b></span>`;q('.avs').innerHTML=`<span>Average <b>${avg(p.pts,p.darts)}</b></span> <span>Last <b>${p.last??'–'}</b></span>`;
     let r=p.score;if(on&&!live&&K.d.length){const t=tally(K.d,p.score);r=t.bust?p.score:t.left}if(on&&live)r=live.bust&&live.n===live.d.length?p.score:p.score-live.d.slice(0,live.n).reduce((a,d)=>a+value(d),0);
     count(i,r);
     const w=on&&!bot&&r>0&&checkout(r,3-K.d.length);q('.hint').textContent=w?w.map(lab).join('  '):'';
@@ -496,26 +496,26 @@ function draw(){
 }
 function drawEntry(){
   const p=S.P[S.cur],v=$('val'),n=$('note'),left=p.score-+entry,k=!entry&&K.d.length&&tally(K.d,p.score);
-  v.textContent=entry||(k?k.sum:'Heittotulos');v.classList.toggle('nil',!entry&&!k);
+  v.textContent=entry||(k?k.sum:'Enter score');v.classList.toggle('nil',!entry&&!k);
   n.classList.toggle('err',!!err);
-  n.textContent=err||(k?k.bust?'Yli meni':k.win?'Lopetus!':K.note:entry?(left===0?'Lopetus!':left<2?'Yli menee':'Jää '+left):S.msg);
-  const ok=$('keys').lastElementChild;ok.textContent=entry||k?'Kirjaa':'Yli meni';ok.classList.toggle('go',!!(entry||k));
+  n.textContent=err||(k?k.bust?'Bust':k.win?'Checkout!':K.note:entry?(left===0?'Checkout!':left<2?'That is a bust':left+' left'):S.msg);
+  const ok=$('keys').lastElementChild;ok.textContent=entry||k?'Enter':'Bust';ok.classList.toggle('go',!!(entry||k));
 }
 function fail(t){err=t;drawEntry();const e=$('ent');e.classList.remove('shake');void e.offsetWidth;e.classList.add('shake')}
 function add(e){
   const before=S.P[S.cur].score;if(S.P[S.cur].bot==null)camDone();M.ev.push(e);entry=err='';save();draw();
   if(S.winner>=0){Crowd.say(['match'],300);show('over');Crowd.finale();return}
   const p=S.P[S.cur],won=e.tot===before,need=p.bot==null&&!won&&checkout(p.score,3);
-  Crowd.say([won?S.msg.includes('setin')?'set':'leg':e.tot?String(e.tot):'noscore',...(need?['require',String(p.score)]:[])],won?300:0);
+  Crowd.say([won?S.msg.includes('won the set')?'set':'leg':e.tot?String(e.tot):'noscore',...(need?['require',String(p.score)]:[])],won?300:0);
   botGo();camSync();
 }
 function submit(){
   const p=S.P[S.cur],v=+entry;
   if(!entry&&K.d.length)return camCommit();
   if(!entry)return add({tot:0,k:3,bust:1});
-  if(v>180||IMPOSSIBLE.includes(v))return fail(v+' ei onnistu kolmella tikalla');
+  if(v>180||IMPOSSIBLE.includes(v))return fail(v+' is not possible with three darts');
   if(v===p.score){
-    const m=minDarts(v);if(!m)return fail(v+' ei voi lopettaa tuplaan');
+    const m=minDarts(v);if(!m)return fail(v+' cannot be finished on a double');
     if(m===3)return add({tot:v,k:3});
     $('kd').innerHTML=[1,2,3].filter(k=>k>=m).map(k=>`<button data-n="${k}">${k}.</button>`).join('');
     return $('ask').showModal();
@@ -545,7 +545,7 @@ function undo(){
   if(view==='game'&&K.d.length){K.d.pop();K.edited=true;clearTimeout(K.timer);K.note='';Crowd.quiet();draw();return}
   if(!canUndo())return;stopBot();Crowd.quiet();Crowd.say([]);if(view==='over')Crowd.stage(false);
   while(M.ev.length&&M.ev.at(-1).d)M.ev.pop();
-  const e=M.ev.pop();camReset();entry=err='';if(e.h){K.d=e.h.map(d=>({...d}));K.edited=K.held=true;K.note='Korjaa tikka tai kirjaa.'}save();if(view!=='game')show('game');draw();
+  const e=M.ev.pop();camReset();entry=err='';if(e.h){K.d=e.h.map(d=>({...d}));K.edited=K.held=true;K.note='Correct a dart or press Enter.'}save();if(view!=='game')show('game');draw();
 }
 $('undo').onclick=$('undo2').onclick=undo;
 
@@ -572,16 +572,16 @@ $('skip').onclick=()=>botEnd();
 function table(){
   const t=document.createElement('table'),h=t.createTHead().insertRow(),b=t.createTBody();
   for(const x of[S.P[0].name,'',S.P[1].name]){const c=document.createElement('th');c.textContent=x;h.append(c)}
-  for(const[l,f]of[['Keskiarvo',p=>avg(p.pts,p.darts)],['Ensimmäiset 9 tikkaa',p=>avg(p.p9,p.d9)],['Paras vuoro',p=>p.hi],['180',p=>p.c180],['140–179',p=>p.c140],['100–139',p=>p.c100],['Paras lopetus',p=>p.co||'–'],['Lyhin legi, tikkaa',p=>p.best||'–'],['Voitetut legit',p=>p.allLegs]])
+  for(const[l,f]of[['Average',p=>avg(p.pts,p.darts)],['First 9 darts',p=>avg(p.p9,p.d9)],['Highest score',p=>p.hi],['180',p=>p.c180],['140–179',p=>p.c140],['100–139',p=>p.c100],['Best checkout',p=>p.co||'–'],['Shortest leg, darts',p=>p.best||'–'],['Legs won',p=>p.allLegs]])
     b.insertAdjacentHTML('beforeend',`<tr><td>${f(S.P[0])}</td><th>${l}</th><td>${f(S.P[1])}</td></tr>`);
   return t.innerHTML;
 }
 function drawOver(){
   const w=S.P[S.winner],k=M.cfg.bySets?'sets':'legs';
   $('wf').style.cssText=S.winner?'background:#fff;color:var(--on)':'background:var(--acc);color:#fff';
-  $('wf').children[0].textContent=w.name+' voitti!';
+  $('wf').children[0].textContent=w.name+' won!';
   $('wf').children[1].textContent=S.P[0][k]+'–'+S.P[1][k];
-  $('wf').children[2].textContent=M.cfg.bySets?'Setit':'Legit';
+  $('wf').children[2].textContent=M.cfg.bySets?'Sets':'Legs';
   $('over').querySelector('table').innerHTML=table();
 }
 $('stb').onclick=()=>{$('std').querySelector('table').innerHTML=table();$('std').showModal()};
@@ -609,8 +609,8 @@ function camCommit(){
 function camWait(){
   clearTimeout(K.timer);if(!K.d.length||K.held||entry||$('dp').open)return;
   const t=tally(K.d,S.P[S.cur].score);
-  if(t.full){K.note='Kirjaan pian.';K.timer=setTimeout(camCommit,2600)}
-  else if(K.gone){K.note=`Näin vain ${K.d.length===1?'yhden tikan':'kaksi tikkaa'}. Kirjaan pian, lisää puuttuva tästä.`;K.timer=setTimeout(camCommit,10000)}
+  if(t.full){K.note='Entering soon.';K.timer=setTimeout(camCommit,2600)}
+  else if(K.gone){K.note=`I only saw ${K.d.length===1?'one dart':'two darts'}. Entering soon, add the missing one here.`;K.timer=setTimeout(camCommit,10000)}
   else K.note='';
 }
 function camMerge(list){
@@ -641,26 +641,26 @@ function camSync(){
 }
 function linkText(){
   if(linkErr)return[0,linkErr];const s=K.last;
-  if(F.cam==='1'&&!s)return[0,'Odotan puhelinta'];
-  if(!s||!s.on)return[0,F.cam==='1'?'Puhelin yhdistetty. Käynnistä kamera puhelimesta.':'Kamera ei ole käynnissä.'];
-  if(!s.run)return[0,F.cam==='1'?'Puhelin yhdistetty. Kohdista taulu puhelimesta.':'Kohdista taulu.'];
-  return[1,s.t||'Kamera toimii.'];
+  if(F.cam==='1'&&!s)return[0,'Waiting for the phone'];
+  if(!s||!s.on)return[0,F.cam==='1'?'Phone connected. Start the camera on the phone.':'The camera is not running.'];
+  if(!s.run)return[0,F.cam==='1'?'Phone connected. Align the board on the phone.':'Align the board.'];
+  return[1,s.t||'Camera is working.'];
 }
 function drawCam(){
   const on=camOn(),[ok,t]=linkText();
   $('cs').hidden=!on;$('game').classList.toggle('cam',on);$('ds').hidden=!on;$('quick').hidden=on;
   $('cop').hidden=F.cam!=='2';$('ccl').hidden=!(K.last&&K.last.run);
   $('cst').textContent=t;$('cst').classList.toggle('ok',!!ok);
-  $('cl1').textContent=K.last&&!linkErr?'Puhelin yhdistetty':t;$('cl1').classList.toggle('ok',!!K.last&&!linkErr);
-  const h=on&&S?[0,1,2].map(i=>{const d=K.d[i];return`<button data-i="${i}" class="${d?d.u?'un':'has':''}" aria-label="Tikka ${i+1}: ${d?lab(d):'ei vielä'}">${d?lab(d):i+1+'. tikka'}</button>`}).join(''):'';if(h!==dsHtml)$('ds').innerHTML=dsHtml=h;
+  $('cl1').textContent=K.last&&!linkErr?'Phone connected':t;$('cl1').classList.toggle('ok',!!K.last&&!linkErr);
+  const h=on&&S?[0,1,2].map(i=>{const d=K.d[i];return`<button data-i="${i}" class="${d?d.u?'un':'has':''}" aria-label="Dart ${i+1}: ${d?lab(d):'not yet'}">${d?lab(d):'Dart '+(i+1)}</button>`}).join(''):'';if(h!==dsHtml)$('ds').innerHTML=dsHtml=h;
   if(room&&myRole==='game'){const p=S&&view==='game'&&S.winner<0?S.P[S.cur]:null;tellRoom({role:'game',who:p?p.name.slice(0,20):'',left:p?p.score:null})}
 }
 // Tikan korjaus
-$('dn').innerHTML=[...Array(20)].map((_,i)=>`<button data-n="${i+1}">${i+1}</button>`).join('')+'<button data-n="25" style="grid-column:span 3">25 / Bull</button><button data-n="0" style="grid-column:span 2">Huti</button>';
+$('dn').innerHTML=[...Array(20)].map((_,i)=>`<button data-n="${i+1}">${i+1}</button>`).join('')+'<button data-n="25" style="grid-column:span 3">25 / Bull</button><button data-n="0" style="grid-column:span 2">Miss</button>';
 const mulp=()=>all('button',$('dm')).forEach(b=>b.setAttribute('aria-pressed',+b.dataset.m===K.mult));
-$('ds').onclick=e=>{const b=e.target.closest('[data-i]');if(!b||S.P[S.cur].bot!=null)return;const i=Math.min(+b.dataset.i,K.d.length),d=K.d[i];clearTimeout(K.timer);K.edit=[i,false];K.mult=d?d.m:1;mulp();$('dd').hidden=!d;$('di').hidden=!d||K.d.length>2;$('dp').querySelector('h2').textContent='Mihin tikka osui?';$('dp').showModal()};
+$('ds').onclick=e=>{const b=e.target.closest('[data-i]');if(!b||S.P[S.cur].bot!=null)return;const i=Math.min(+b.dataset.i,K.d.length),d=K.d[i];clearTimeout(K.timer);K.edit=[i,false];K.mult=d?d.m:1;mulp();$('dd').hidden=!d;$('di').hidden=!d||K.d.length>2;$('dp').querySelector('h2').textContent='Where did the dart land?';$('dp').showModal()};
 $('dm').onclick=e=>{if(e.target.dataset.m){K.mult=+e.target.dataset.m;mulp()}};
-$('di').onclick=()=>{K.edit[1]=true;$('di').hidden=$('dd').hidden=true;$('dp').querySelector('h2').textContent='Mikä tikka puuttui?'};
+$('di').onclick=()=>{K.edit[1]=true;$('di').hidden=$('dd').hidden=true;$('dp').querySelector('h2').textContent='Which dart was missing?'};
 const fixed=()=>{K.edited=true;K.held=false;entry=err='';$('dp').close();draw()};
 $('dn').onclick=e=>{if(e.target.dataset.n==null)return;const n=+e.target.dataset.n,m=n===0?1:n===25?Math.min(2,K.mult):K.mult,[i,ins]=K.edit;K.d.splice(i,ins?0:1,{n,m});K.d.length=Math.min(3,K.d.length);fixed()};
 $('dd').onclick=()=>{K.d.splice(K.edit[0],1);fixed()};
@@ -673,7 +673,7 @@ async function camOpen(force){
   if(F.cam!=='2'||!force&&own&&own.running())return;
   camFull(true);if(own)return;
   try{const m=await loadCam();if(!own)own=m.createCamera($('ch1'),s=>{const ran=K.last&&K.last.run;camState(s);if(s.run&&!ran)camFull(false);if(!s.on&&!$('cw').classList.contains('full'))camFull(false)})}
-  catch{linkErr='Kameraa ei voitu ladata.';camFull(false);drawCam()}
+  catch{linkErr='The camera could not be loaded.';camFull(false);drawCam()}
 }
 $('cop').onclick=()=>camOpen(true);$('cwx').onclick=()=>camFull(false);
 // Yhteys laitteiden välillä: molemmat avaavat saman pelin ja menevät koodin mukaiseen huoneeseen
@@ -687,17 +687,17 @@ async function link(code,role){
   drawLinks();
   try{
     const r=window.Yhteys&&window.WebSocket?Yhteys:null;if(wantRoom!==key)return;
-    if(!r){linkErr='Yhteys ei toimi tässä näkymässä. Avaa peli tavallisessa selaimessa.';return drawLinks()}
+    if(!r){linkErr='The connection does not work in this view. Open the game in a regular browser.';return drawLinks()}
     const q=await r.join(name,role);if(wantRoom!==key){q.leave().catch(()=>{});return}
     room=q;linkErr='';tellRoom({role});
     q.onPeers(({peers})=>{if(room!==q)return;
       const them=peers.filter(p=>!p.sameTab&&p.kind==='viewer'&&!p.guest&&p.presence.role===(role==='game'?'cam':'game')).sort((a,b)=>b.updatedAt-a.updatedAt)[0];
       if(role==='game'){if(them){if(them.presence.s)camState(them.presence.s);else K.last=K.last||{run:false,on:false,t:'',c:{id:0,d:[]},p:null}}else K.last=null;drawLinks()}
-      else phonePeer(them)},()=>again('Yhteys katkesi. Yritän uudelleen.'));
+      else phonePeer(them)},()=>again('Connection lost. Trying again.'));
     drawLinks();
-  }catch(e){again(e&&e.code==='not_permitted'?'Laitteita ei voi yhdistää tässä näkymässä.':'Yhteys ei onnistunut. Yritän uudelleen.')}
+  }catch(e){again(e&&e.code==='not_permitted'?'Devices cannot be connected in this view.':'Could not connect. Trying again.')}
 }
-function drawLinks(){if(view==='ph'){$('cl2').textContent=linkErr||(peer?'Yhdistetty peliin':'Odotan peliä. Tarkista koodi.');$('cl2').classList.toggle('ok',!!peer&&!linkErr)}else drawCam()}
+function drawLinks(){if(view==='ph'){$('cl2').textContent=linkErr||(peer?'Connected to the game':'Waiting for the game. Check the code.');$('cl2').classList.toggle('ok',!!peer&&!linkErr)}else drawCam()}
 // Puhelimen puoli
 let peer=null,wiped=0;
 function phonePeer(p){
@@ -710,7 +710,7 @@ async function camView(code){
   F.pcode=code||'';show('ph');$('pw').hidden=!!code;$('pg').hidden=$('ch2').hidden=!code;peer=null;$('pc').value=code||'';
   if(!code){link('','cam');return}
   link(code,'cam');
-  try{const m=await loadCam();if(!phone)phone=m.createCamera($('ch2'),s=>tellRoom({s}))}catch{linkErr='Kameraa ei voitu ladata.';drawLinks()}
+  try{const m=await loadCam();if(!phone)phone=m.createCamera($('ch2'),s=>tellRoom({s}))}catch{linkErr='The camera could not be loaded.';drawLinks()}
 }
 $('tocam').onclick=()=>camView('');
 $('pw').onsubmit=e=>{e.preventDefault();const c=$('pc').value.replace(/\D/g,'');if(c.length===6)camView(c);else $('pc').focus()};
@@ -720,7 +720,7 @@ function camMode(){if(F.cam==='1'){if(!/^\d{6}$/.test(F.code)){F.code=String(100
 let qrs=null;
 function qr(){
   if(!window.qrcode){qrs=qrs||new Promise((ok,no)=>{const s=document.createElement('script');s.src='camera/qrcode.js';s.onload=ok;s.onerror=no;document.head.append(s)});qrs.then(qr,()=>{$('qr').hidden=true});return}
-  const q=qrcode(0,'M');q.addData(location.href.split('#')[0]+'#kamera-'+F.code);q.make();$('qr').innerHTML=q.createSvgTag({scalable:true,margin:0,alt:'QR-koodi, joka avaa kameran puhelimessa'});
+  const q=qrcode(0,'M');q.addData(location.href.split('#')[0]+'#kamera-'+F.code);q.make();$('qr').innerHTML=q.createSvgTag({scalable:true,margin:0,alt:'QR code that opens the camera on your phone'});
 }
 const hashCode=()=>(/^#kamera-(\d{6})$/.exec(location.hash)||[])[1];
 addEventListener('hashchange',()=>{const c=hashCode();if(c)camView(c)});

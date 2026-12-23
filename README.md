@@ -1,16 +1,16 @@
 # Findarts
 
-501-tikkapeli selaimeen: yksi tai kaksi pelaajaa, botit, legit ja setit, englanninkielinen tuomari, yleisö ja halutessa kamera, joka lukee tikat taulusta.
+A 501 darts game for the browser: one or two players, bots, legs and sets, an English referee, a crowd and an optional camera that reads the darts from the board.
 
-Sivu on tavallinen verkkosivu ilman palvelinta. Se toimii GitHub Pagesissa sellaisenaan.
+It is a plain web page without a server and runs on GitHub Pages as is.
 
-## Puhelimen kamera
+## Phone camera
 
-Puhelin ja peli yhdistetään kuusinumeroisella koodilla. Kuva käsitellään puhelimessa, eikä sitä lähetetä mihinkään: laitteiden välillä kulkevat vain tikkojen tiedot. Laitteet löytävät toisensa [PeerJS](https://peerjs.com)-palvelimen kautta.
+The phone and the game are connected with a six-digit code. The picture is processed on the phone and never sent anywhere: only the dart positions travel between the devices. The devices find each other through the [PeerJS](https://peerjs.com) service.
 
-## Äänet ja kirjastot
+## Sounds and libraries
 
-- Taustasorina sekä laulut West Ham ja Seven Nation: Pixabay (freesound_community 51512 ja 77370, morganfilm 638413), Pixabayn sisältölisenssi
-- Laulut Katsomo 1–5: omia nauhoituksia dartsottelun katsomosta
-- Tuomarin ääni on tehty tekoälyllä (Supertonic 3).
-- [PeerJS](https://github.com/peers/peerjs) ja [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator), MIT-lisenssi
+- Crowd noise and the songs West Ham and Seven Nation: Pixabay (freesound_community 51512 and 77370, morganfilm 638413), Pixabay Content License
+- Crowd songs 1–5: own recordings from the stands of a darts match
+- The referee's voice is AI-generated (Supertonic 3).
+- [PeerJS](https://github.com/peers/peerjs) and [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator), MIT License
