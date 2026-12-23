@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="fi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Darts-laskuri</title>
+<meta name="description" content="501-tikkapeli: laske pisteet, pelaa bottia vastaan tai anna kameran lukea tikat.">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-180.png"><link rel="apple-touch-icon" href="icon-180.png"><meta name="theme-color" content="#cf2439">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><script src="camera/yhteys.js"></script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#15110f);--ink:light-dark(#1a1412,#f7f1ed);--mut:light-dark(#655a55,#b9aca5);--soft:light-dark(#f2eeec,#282120);--soft2:light-dark(#e5dedb,#3a312e);--red:#cf2439;--green:#0a7552;--ease:cubic-bezier(.3,1.2,.4,1)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 Outfit,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button,input{font:600 17px/1.2 Outfit,system-ui,sans-serif;color:inherit;border:0;border-radius:16px;min-height:48px}
+button{cursor:pointer;background:var(--soft);padding:8px 16px;touch-action:manipulation;user-select:none;-webkit-user-select:none;transition:transform .15s,background .2s,opacity .2s}
+button:hover{background:var(--soft2)}
+button:active{transform:scale(.95)}
+button:disabled{opacity:.4;cursor:default;transform:none}
+button.go,button.go:hover{background:var(--red);color:#fff}
+:focus-visible{outline:3px solid light-dark(#1a1412,#fff);outline-offset:2px}
+h1,h2,p{margin:0}
+.board{display:block;width:100%}
+
+#setup{min-height:100%;display:grid;grid-template-rows:auto 1fr}
+.hero{background:var(--red);color:#fff;position:relative;overflow:hidden;height:210px;padding:24px 20px}
+.hero h1{font-size:88px;line-height:.9;font-weight:700;letter-spacing:-.04em;position:relative}
+.hero p{position:relative;font-size:18px;margin-top:8px;max-width:9em}
+.hero .board{position:absolute;width:350px;right:-150px;top:-40px}
+#form{display:grid;gap:22px;padding:22px 20px 0;max-width:560px;width:100%;margin:auto;align-content:start}
+.f{display:grid;gap:8px;border:0;padding:0;margin:0}
+.f legend,.f>span{font-weight:600;padding:0;margin-bottom:8px}.f>span{margin:0}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--soft);border-radius:18px;padding:4px}
+.seg button{background:none;border-radius:14px;padding:8px 6px}
+.seg [aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+input{width:100%;background:var(--soft);padding:12px 16px;min-height:54px}
+input::placeholder{color:var(--mut)}
+#lv{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+#lv button{text-align:left;padding:10px 14px;display:grid;gap:2px}
+#lv small{font-weight:400;font-size:14px;color:var(--mut)}
+#lv [aria-pressed=true]{background:var(--green);color:#fff}#lv [aria-pressed=true] small{color:#fff}
+.step{display:flex;align-items:center;gap:8px}
+.step span{flex:1}
+.step b{font-size:28px;min-width:36px;text-align:center;font-variant-numeric:tabular-nums}
+.step>button{width:52px;height:52px;font-size:26px;padding:0;border-radius:50%}
+.foot{position:sticky;bottom:0;background:var(--bg);padding:10px 0 16px;display:grid;gap:8px}
+.foot button{min-height:58px;font-size:20px}
+
+#game{height:100%;min-height:580px;display:grid;grid-template:auto minmax(170px,1fr) auto/minmax(0,1fr);gap:10px;padding:10px 12px 12px;max-width:1240px;margin:auto}
+.bar{display:flex;align-items:center;gap:6px}
+.bar p{flex:1;text-align:center;font-weight:500;font-size:14px;line-height:1.2;color:var(--mut)}
+.bar button{min-height:44px;font-size:15px;padding:8px 12px}
+#pl{display:flex;gap:10px}
+.p{flex:1 1 0;background:var(--soft);border-radius:26px;padding:16px;display:flex;flex-direction:column;overflow:hidden;transition:flex-grow .55s var(--ease),background .4s,color .3s}
+.p.on{flex-grow:1.55;color:#fff}
+.p0.on{background:var(--red)}.p1.on{background:var(--green)}
+.p h2{font-size:18px;line-height:1.2;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.won{font-size:14px;margin-top:2px}
+.sc{margin:auto 0;font-weight:700;line-height:.95;letter-spacing:-.04em;font-size:clamp(50px,14vw,64px);font-variant-numeric:tabular-nums;transition:font-size .5s var(--ease)}
+.on .sc{font-size:clamp(82px,25vw,116px)}
+.hint{font-weight:600;font-size:18px;min-height:25px}
+.sub{font-size:14px;display:flex;flex-wrap:wrap;gap:0 12px}
+#in{display:grid;gap:8px}
+#ent{display:flex;align-items:center;gap:8px;min-height:60px;background:var(--soft);border-radius:20px;padding:4px 6px 4px 18px}
+#val{font-size:38px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+#val.nil{font-size:18px;font-weight:500;color:var(--mut)}
+#note{flex:1;font-size:15px;line-height:1.2;color:var(--mut);text-align:right}
+#note.err{color:light-dark(#b0162a,#ff9aa5);font-weight:600}
+#quick{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+#quick button{padding:0;min-height:44px;font-size:16px;background:none;box-shadow:inset 0 0 0 1.5px var(--soft2)}
+#keys{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+#keys button{height:clamp(48px,7.6vh,68px);font-size:27px;border-radius:20px}
+#keys .w{font-size:17px}
+.shake{animation:sh .35s}
+@keyframes sh{25%{transform:translateX(-7px)}50%{transform:translateX(6px)}75%{transform:translateX(-4px)}}
+#bot{display:grid;gap:10px;justify-items:center;align-content:center}
+#bot .board{width:min(100%,38vh,400px)}
+#bs{display:grid;grid-template-columns:repeat(3,1fr) auto;gap:8px;width:100%}
+#bs span{background:var(--soft);border-radius:16px;height:52px;display:grid;place-items:center;font-size:22px;font-weight:700}
+.dart{animation:land .3s var(--ease) both;transform-box:fill-box;transform-origin:center}
+@keyframes land{from{transform:scale(4);opacity:0}}
+
+#over{min-height:100%;display:grid;grid-template-rows:auto 1fr}
+#wf{color:#fff;padding:40px 20px 32px;text-align:center}
+#wf h2{font-size:clamp(36px,9vw,52px);line-height:1.05;overflow-wrap:anywhere}
+#wf p{font-size:84px;line-height:1.1;font-weight:700;letter-spacing:-.03em}
+#wf small{font-size:17px}
+.end{max-width:560px;width:100%;margin:0 auto;padding:16px 20px 24px;display:grid;gap:16px;align-content:start}
+.st{width:100%;border-collapse:collapse}
+.st td,.st th{padding:10px 2px;font-weight:500;text-align:center;border-bottom:1px solid var(--soft2)}
+.st td{font-size:21px;font-weight:700;width:33%;font-variant-numeric:tabular-nums}
+.st thead th{font-weight:600;font-size:14px;overflow-wrap:anywhere}
+.st tbody th{color:var(--mut);font-size:15px}
+
+/* Kamera */
+#cs{display:flex;gap:10px;align-items:center;min-height:52px}
+#game.cam{grid-template-rows:auto auto minmax(150px,1fr) auto;min-height:640px}
+#cs p{flex:1;font-size:15px;line-height:1.25}#cs p::before,.link::before{content:'';display:inline-block;width:11px;height:11px;border-radius:50%;background:var(--red);margin-right:8px}#cs p.ok::before,.link.ok::before{background:#19a26f}
+#cs button{min-height:44px;font-size:15px;padding:8px 14px}
+#cw{flex:none;width:64px;height:64px;overflow:hidden;border-radius:14px}#cw.off{width:0;margin-right:-10px}
+#cw.full{position:fixed;inset:0;width:auto;height:auto;margin:0;z-index:5;background:var(--bg);overflow:auto;border-radius:0;padding:12px max(12px,3vw) 32px}
+#cw>button{margin-bottom:12px}#cw:not(.full)>button{display:none}
+#ds{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+#ds button{height:58px;padding:4px;font-size:24px;font-weight:700;background:var(--soft)}#ds button.has{background:var(--ink);color:var(--bg)}#ds button.un{background:light-dark(#ffd9a8,#7a4a12);color:var(--ink)}#ds button:not(.has):not(.un){color:var(--mut);font-size:16px;font-weight:500}
+#cp{display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:center;background:var(--soft);border-radius:20px;padding:14px}
+#cp svg,#cp #qr{display:block;width:132px;height:132px}#qr{background:#fff;border-radius:12px;padding:6px}
+#cp b{display:block;font-size:clamp(34px,9.4vw,46px);line-height:1;letter-spacing:.02em;font-variant-numeric:tabular-nums}
+#cp p{font-size:15px;line-height:1.3;margin-top:6px}#cp ol{grid-column:1/-1;margin:0;padding-left:20px;font-size:15px;display:grid;gap:4px}
+.mut{color:var(--mut);font-size:15px}
+#ph{max-width:1100px;margin:auto;padding:12px max(16px,3vw) 40px;display:grid;gap:14px}
+#ph .bar h2{font-size:22px;flex:1}#pw{display:grid;gap:10px;max-width:420px}#pw input{font-size:34px;letter-spacing:.3em;text-align:center;font-weight:700}
+#pg{background:var(--soft);border-radius:18px;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px}#pg b{font-size:34px;line-height:1}
+#dm,#dn{display:grid;gap:6px;grid-template-columns:repeat(3,1fr);margin-bottom:10px}#dn{grid-template-columns:repeat(5,1fr)}#dm [aria-pressed=true]{background:var(--ink);color:var(--bg)}#dn button{padding:0;font-size:20px;height:52px}
+#dp .two button{min-height:48px;font-size:16px}
+dialog{border:0;background:var(--bg);color:var(--ink);width:100%;max-width:520px;margin:auto auto 0;border-radius:28px 28px 0 0;padding:22px 20px 26px;max-height:88vh;overflow:auto;transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+@starting-style{dialog[open]{transform:translateY(100%)}}
+dialog::backdrop{background:#120c0aa0}
+dialog h2{font-size:26px;margin-bottom:14px}
+#kd{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:10px;margin-bottom:10px}
+#kd button{height:80px;font-size:32px}
+.vol{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:center;margin:14px 0 6px;font-weight:600}
+input[type=range]{background:none;padding:0;min-height:44px;accent-color:var(--green)}
+dialog h3{font-size:19px;margin:18px 0 8px}#rt{width:100%}
+#setup .step .seg{width:180px;flex:none}#setup .step .seg button{width:auto;height:auto;font-size:17px;padding:8px 6px;border-radius:14px}
+#cl>div,#sl>div{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center;padding:6px 0;border-top:1px solid var(--soft2)}
+#cl b,#sl b{font-weight:600}#cl small,#sl small{display:block;font-weight:400;font-size:14px;color:var(--mut)}
+#cl button,#cl label,#sl button,.addb{font-size:15px;font-weight:600;min-height:44px;padding:8px 14px;border-radius:14px;background:var(--soft);display:grid;place-items:center;cursor:pointer;position:relative}
+#cl label input,.addb input{position:absolute;inset:0;opacity:0;min-height:0;padding:0;cursor:pointer}#cl label:focus-within,.addb:focus-within{outline:3px solid var(--ink)}
+#cm{font-size:15px;color:var(--mut);margin-top:10px}
+dialog>button{width:100%;margin-top:12px}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.3s}
+@media(min-width:680px){
+ #setup{grid-template:1fr/minmax(0,1fr) minmax(0,1.15fr)}
+ .hero{height:auto;padding:40px 5vw}.hero h1{font-size:clamp(100px,15vw,190px)}.hero p{font-size:22px}
+ .hero .board{width:min(62vw,780px);right:auto;left:-8vw;top:auto;bottom:-16vw}
+ #form{padding-top:32px;align-content:center}
+ #game{grid-template:auto minmax(0,1fr)/minmax(0,1.25fr) minmax(300px,1fr);gap:14px;padding:16px 20px 20px;max-height:860px}
+ .bar,#cs{grid-column:1/-1}#game.cam{grid-template-rows:auto auto minmax(0,1fr);max-height:900px}#game.cam #in{grid-template-rows:auto auto 1fr}.p{padding:22px}.p h2{font-size:22px}
+ .sc{font-size:clamp(46px,7vw,92px)}.on .sc{font-size:clamp(88px,13vw,190px)}
+ .hint{font-size:20px}#in{grid-template-rows:auto auto 1fr}#keys button{height:auto;min-height:54px}
+ dialog{margin:auto;border-radius:28px}
+}
+@media(prefers-reduced-motion:reduce){*,::view-transition-old(root),::view-transition-new(root){animation:none!important;transition:none!important}}
+</style></head><body>
+
+<section id="setup">
+  <div class="hero"><svg class="board" viewBox="-226 -226 452 452" aria-hidden="true"></svg><h1>501</h1><p>Lopetus tuplaan</p></div>
+  <form id="form">
+    <div class="seg" id="mode"><button type="button" data-v="1">Bottia vastaan</button><button type="button" data-v="2">Kaksi pelaajaa</button></div>
+    <div class="f"><span>Pelaajat</span><div class="two" id="nm"><input id="n0" maxlength="14" placeholder="Pelaaja 1" aria-label="Pelaajan 1 nimi" autocomplete="off"><input id="n1" maxlength="14" placeholder="Pelaaja 2" aria-label="Pelaajan 2 nimi" autocomplete="off"></div></div>
+    <fieldset class="f" id="lvf"><legend>Botin taso</legend><div id="lv"></div></fieldset>
+    <fieldset class="f"><legend>Ottelun pituus</legend>
+      <div class="seg" id="fmt"><button type="button" data-v="legs">Legit</button><button type="button" data-v="sets">Setit</button></div>
+      <div class="step" id="sS"><span>Settejä voittoon</span><button type="button" data-d="-1" aria-label="Vähemmän settejä">−</button><b></b><button type="button" data-d="1" aria-label="Enemmän settejä">+</button></div>
+      <div class="step" id="sL"><span></span><button type="button" data-d="-1" aria-label="Vähemmän legejä">−</button><b></b><button type="button" data-d="1" aria-label="Enemmän legejä">+</button></div>
+    </fieldset>
+    <fieldset class="f"><legend>Aloittaja</legend><div class="seg" id="beg"><button type="button" data-v="0"></button><button type="button" data-v="1"></button><button type="button" data-v="r">Arvotaan</button></div></fieldset>
+    <fieldset class="f"><legend>Tikkojen tunnistus kameralla</legend>
+      <div class="seg" id="cam"><button type="button" data-v="0">Pois</button><button type="button" data-v="1">Puhelimella</button><button type="button" data-v="2">Tällä laitteella</button></div>
+      <div id="cp" hidden><div id="qr"></div><div><b id="code"></b><p class="link" id="cl1"></p></div>
+        <ol><li>Lue QR-koodi puhelimella ja avaa sivu Safarissa.</li><li>Tai avaa sama peli puhelimen Safarissa, paina valikossa Tämä laite kameraksi ja anna koodi.</li></ol></div>
+      <p class="mut" id="ch" hidden>Peli avaa kameran, kun aloitat. Laita laite telineeseen niin, että koko taulu näkyy.</p>
+      <button type="button" id="tocam">Tämä laite kameraksi</button>
+    </fieldset>
+    <fieldset class="f"><legend>Äänet</legend><div class="step"><span>Yleisö</span><div class="seg" id="snd"><button type="button" data-v="1">Päällä</button><button type="button" data-v="0">Pois</button></div></div><div class="step"><span>Tuomari englanniksi</span><div class="seg" id="rf"><button type="button" data-v="1">Päällä</button><button type="button" data-v="0">Pois</button></div></div><button type="button" id="crb2">Kuuntele ja säädä</button></fieldset>
+    <div class="foot"><button type="button" id="cont">Jatka kesken olevaa peliä</button><button class="go">Aloita peli</button></div>
+  </form>
+</section>
+
+<section id="game" hidden>
+  <div class="bar"><button id="menu">Valikko</button><p id="info"></p><button id="crb">Äänet</button><button id="stb">Tilastot</button></div>
+  <div id="cs" hidden><div id="cw" class="off"><button id="cwx">Takaisin peliin</button><div id="ch1"></div></div><p id="cst" role="status"></p><button id="cop">Kamera</button><button id="ccl">Taulu tyhjä</button></div>
+  <div id="pl"><div class="p p0"><h2></h2><p class="won"></p><p class="sc"></p><p class="hint"></p><p class="sub"></p></div><div class="p p1"><h2></h2><p class="won"></p><p class="sc"></p><p class="hint"></p><p class="sub"></p></div></div>
+  <div id="in">
+    <div id="ent"><span id="val"></span><span id="note" role="status"></span><button id="undo">Kumoa</button></div>
+    <div id="ds" hidden></div>
+    <div id="quick"></div>
+    <div id="keys"></div>
+  </div>
+  <div id="bot" hidden><svg class="board" viewBox="-226 -226 452 452" role="img" aria-label="Botin heitot tikkataululla"></svg><div id="bs"><span></span><span></span><span></span><button id="skip">Ohita</button></div></div>
+</section>
+
+<section id="ph" hidden>
+  <div class="bar"><h2>Kamera pelille</h2><button id="phx">Valikko</button></div>
+  <form id="pw"><label for="pc">Anna koodi, joka näkyy pelissä</label><input id="pc" inputmode="numeric" maxlength="6" placeholder="000000" autocomplete="off"><button class="go">Yhdistä</button><p class="mut">Avaa sama sivu puhelimen selaimessa, esimerkiksi Safarissa.</p></form>
+  <div id="pg" hidden><div><p class="link" id="cl2"></p><p id="pn"></p></div><b id="ps"></b></div>
+  <div id="ch2" hidden></div>
+</section>
+
+<section id="over" hidden>
+  <div id="wf"><h2></h2><p></p><small></small></div>
+  <div class="end"><div class="two"><button id="again" class="go">Revanssi</button><button id="menu2">Valikko</button></div><table class="st"></table><button id="undo2">Kumoa viimeinen heitto</button></div>
+</section>
+
+<dialog id="ask"><h2>Monennella tikalla lopetit?</h2><div id="kd"></div><button data-x>Peruuta</button></dialog>
+<dialog id="dp"><h2>Mihin tikka osui?</h2><div id="dm"><button data-m="1">Yksi</button><button data-m="2">Tupla</button><button data-m="3">Tripla</button></div><div id="dn"></div><div class="two"><button id="di">Ennen tätä puuttuu tikka</button><button id="dd">Poista tikka</button></div><button data-x>Peruuta</button></dialog>
+<dialog id="crd"><h2>Äänet</h2>
+  <h3>Tuomari</h3><div class="seg" id="rf2"><button data-v="1">Päällä</button><button data-v="0">Pois</button></div>
+  <label class="vol">Voimakkuus<input type="range" id="rvol" min="0" max="100"></label><button id="rt">Kuuntele tuomaria</button>
+  <h3>Yleisö</h3>
+  <div class="seg" id="snd2"><button data-v="1">Päällä</button><button data-v="0">Pois</button></div>
+  <label class="vol">Voimakkuus<input type="range" id="vol" min="0" max="100"></label>
+  <div id="cl"></div>
+  <h3>Laulut</h3><div id="sl"></div><label class="addb">Lisää oma laulu<input type="file" accept="audio/*" id="f-song" aria-label="Lisää oma laulu"></label>
+  <p id="cm" role="status">Laulut vaihtuvat ottelun aikana. Loppulaulu soi, kun ottelu päättyy: vaihda siihen esimerkiksi itse ostamasi Chase the Sun. Omat tiedostot jäävät vain tähän selaimeen.</p>
+  <button data-x>Sulje</button></dialog>
+<dialog id="std"><h2>Tilastot</h2><table class="st"></table><button data-x>Sulje</button></dialog>
+
+<script>
+// ---------- Pelin säännöt: ei riipu sivusta ----------
+const ORDER=[20,1,18,4,13,6,10,15,2,17,3,19,7,16,8,11,14,9,12,5];
+const IMPOSSIBLE=[163,166,169,172,173,175,176,178,179];
+// sd = hajonta millimetreinä, avg = simuloitu kolmen tikan keskiarvo
+const LEVELS=[{name:'Aloittelija',avg:30,sd:25.8},{name:'Harrastaja',avg:42,sd:19.2},{name:'Kerhopelaaja',avg:55,sd:14.6},{name:'Kilpapelaaja',avg:70,sd:11},{name:'Ammattilainen',avg:87,sd:8.1},{name:'Maailmanhuippu',avg:100,sd:6.3}];
+const lab=d=>!d.n?'Huti':d.n===25?(d.m===2?'Bull':'25'):['','','D','T'][d.m]+d.n;
+const value=d=>d.n*d.m;
+
+const SETUPS=[],ENDS=[];
+for(let n=20;n;n--){
+  SETUPS.push({n,m:1,c:1+(20-n)*.02},{n,m:3,c:{20:1.2,19:1.3,18:1.5,17:1.7}[n]||2.2},{n,m:2,c:5});
+  ENDS.push({n,m:2,c:{20:0,16:.1,18:.3,12:.3,8:.3,10:.4,14:.7,2:1.6}[n]??(n%2?1.5:.8)});
+}
+SETUPS.push({n:25,m:1,c:2},{n:25,m:2,c:3.5});ENDS.push({n:25,m:2,c:2.5});
+const memo={};
+// Paras reitti nollaan enintään k tikalla, viimeinen aina tupla
+function checkout(r,k){
+  if(r<2||r>170||k<1)return null;
+  const id=r+'/'+k;if(id in memo)return memo[id];
+  let best=null,cost=99;
+  for(const e of ENDS)if(value(e)===r&&e.c<cost){best=[e];cost=e.c}
+  if(k>1)for(const s of SETUPS){const rest=checkout(r-value(s),k-1);if(!rest)continue;
+    const c=s.c+1+rest.reduce((a,d,i)=>a+d.c+(i?1:0),0);if(c<cost){best=[s,...rest];cost=c}}
+  return memo[id]=best;
+}
+const minDarts=r=>[1,2,3].find(k=>checkout(r,k));
+
+function land(x,y){
+  const r=Math.hypot(x,y);
+  if(r<=6.35)return{n:25,m:2};if(r<=15.9)return{n:25,m:1};if(r>170)return{n:0,m:1};
+  const n=ORDER[Math.floor((Math.atan2(x,-y)*180/Math.PI+369)/18)%20];
+  return{n,m:r>=162?2:r>=99&&r<=107?3:1};
+}
+function throwAt(t,sd){
+  const R=t.n===25?0:t.m===2?166:t.m===3?103:135,a=ORDER.indexOf(t.n)*18*Math.PI/180;
+  const g=Math.sqrt(-2*Math.log(1-Math.random()))*sd,b=Math.random()*2*Math.PI;
+  const x=R*Math.sin(a)+g*Math.cos(b),y=-R*Math.cos(a)+g*Math.sin(b);
+  return{...land(x,y),x:Math.round(x*10)/10,y:Math.round(y*10)/10};
+}
+function botTurn(score,sd){
+  const d=[];let r=score;
+  while(d.length<3){
+    const way=checkout(r,3-d.length)||(r<62?checkout(r,3):null);
+    const t=throwAt(way?way[0]:{n:20,m:3},sd);d.push(t);r-=value(t);
+    if(r===0&&t.m===2)return{tot:score,k:d.length,d};
+    if(r<2)return{tot:0,k:3,d,bust:1};
+  }
+  return{tot:score-r,k:3,d};
+}
+
+// Koko tila lasketaan vuoroista, joten kumoaminen on viimeisen vuoron poisto
+function replay({cfg,ev}){
+  const P=cfg.players.map(q=>({name:q.name,bot:q.bot,score:501,legs:0,sets:0,allLegs:0,pts:0,darts:0,ld:0,lt:0,p9:0,d9:0,hi:0,c100:0,c140:0,c180:0,co:0,best:0,last:null}));
+  const s={P,cur:cfg.first,leg:1,set:1,winner:-1,msg:''};let legFirst=cfg.first,setFirst=cfg.first;
+  for(const e of ev){
+    if(s.winner>=0)break;
+    const p=P[s.cur];s.msg=e.bust?p.name+': yli meni':'';
+    p.score-=e.tot;p.pts+=e.tot;p.darts+=e.k;p.ld+=e.k;p.lt++;p.last=e.bust?'yli':e.tot;p.hi=Math.max(p.hi,e.tot);
+    if(p.lt<4){p.p9+=e.tot;p.d9+=e.k}
+    if(e.tot===180)p.c180++;else if(e.tot>=140)p.c140++;else if(e.tot>=100)p.c100++;
+    if(p.score){s.cur=1-s.cur;continue}
+    p.co=Math.max(p.co,e.tot);p.best=p.best?Math.min(p.best,p.ld):p.ld;p.legs++;p.allLegs++;
+    let setWon=false;
+    if(p.legs>=cfg.legs){p.sets++;setWon=true;if(p.sets>=cfg.sets){s.winner=s.cur;break}}
+    s.msg=p.name+(setWon?' voitti setin':' voitti legin');
+    if(setWon){s.set++;s.leg=1;P.forEach(q=>q.legs=0);legFirst=setFirst=1-setFirst}else{s.leg++;legFirst=1-legFirst}
+    s.cur=legFirst;P.forEach(q=>{q.score=501;q.ld=q.lt=0;q.last=null});
+  }
+  return s;
+}
+</script>
+<script>
+// ---------- Yleisö: äänet lasketaan selaimessa, omat tiedostot korvaavat ne ----------
+const SOUNDS=[['murmur','Taustasorina'],['cheer','Innostus'],['roar','Mylvintä'],['ooh','Ooooo'],['aww','Pettymys'],['final','Loppulaulu']];
+const SONGS=[['standup','Stand up if you love the darts'],['tables','Boring, boring tables'],['herewego','Here we go'],['saints','Oh when the darts go flying in']];
+const Crowd=(()=>{
+  const SR=32000,VOW={o:[430,820,2500],a:[780,1250,2700],e:[560,1750,2600]},rnd=(a,b)=>a+Math.random()*(b-a);
+  const buf={},own={},making={};let ctx,master,amb,react,on=true,vol=.7,ref=true,rvol=.9,rbus,ending=false,skip=[],order=[],mine=[],live=false,loop=null,songT=0,hushT=0,song=null,now=null,log=[];
+
+  function noise(c,sec){const b=c.createBuffer(1,sec*SR,SR),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;return b}
+  // Hallin kaiku
+  function room(c){
+    const out=c.createGain(),wet=c.createGain(),v=c.createConvolver(),ir=c.createBuffer(2,SR*1.6,SR);
+    for(let k=0;k<2;k++){const d=ir.getChannelData(k);let lp=0;for(let i=0;i<d.length;i++){lp+=((Math.random()*2-1)-lp)*.45;d[i]=lp*Math.exp(-i/SR*4)}}
+    v.buffer=ir;wet.gain.value=.55;out.connect(c.destination);out.connect(v);v.connect(wet);wet.connect(c.destination);return out;
+  }
+  const RECIPE={
+    murmur:[14,(c,o)=>{
+      for(let i=0;i<20;i++){
+        const s=c.createOscillator(),e=c.createGain(),p=c.createStereoPanner(),f0=rnd(95,235),far=rnd(.25,1);s.type='sawtooth';p.pan.value=rnd(-1,1);e.gain.setValueAtTime(0,0);
+        const F=[0,1].map(()=>{const b=c.createBiquadFilter();b.type='bandpass';b.Q.value=5;s.connect(b);b.connect(e);return b});e.connect(p);p.connect(o);
+        for(let t=rnd(0,1);t<13.6;){const l=rnd(.1,.26),v=VOW['oae'[Math.random()*3|0]];
+          F.forEach((b,k)=>b.frequency.setTargetAtTime(v[k]*rnd(.85,1.15),t,.03));s.frequency.setTargetAtTime(f0*rnd(.85,1.3),t,.05);
+          e.gain.setTargetAtTime(.2*far*rnd(.4,1),t,.025);e.gain.setTargetAtTime(0,t+l*.7,.03);t+=l+(Math.random()<.14?rnd(.4,1.4):0)}
+        s.start(0);s.stop(14);
+      }
+      const z=c.createBufferSource(),f=c.createBiquadFilter(),h=c.createGain();z.buffer=noise(c,3);z.loop=true;f.type='bandpass';f.frequency.value=480;f.Q.value=.5;h.gain.value=.09;z.connect(f);f.connect(h);h.connect(o);z.start();
+    }]
+  };
+  async function make(k){
+    const[len,f]=RECIPE[k],c=new OfflineAudioContext(2,len*SR,SR);f(c,room(c));const b=await c.startRendering();
+    let top=0;for(let i=0;i<2;i++)for(const v of b.getChannelData(i))top=Math.max(top,Math.abs(v));
+    const X=SR|0,L=b.length;for(let i=0;i<2;i++){const d=b.getChannelData(i);for(let j=0;j<L;j++)d[j]*=.9/top;
+      if(k==='murmur')for(let j=0;j<X;j++){const u=j/X;d[j]=d[j]*Math.sqrt(u)+d[L-X+j]*Math.sqrt(1-u)}}
+    return b;
+  }
+  // Taustasorina tehdään selaimessa, muut reaktiot ovat oikeita nauhoituksia
+  const get=k=>own[k]||buf[k]||(k==='final'?file('saints'):making[k]||(making[k]=(RECIPE[k]?make(k):file(k)).then(b=>buf[k]=b,e=>{delete making[k];throw e})));
+  // Valmiit tiedostot: laulut ja tuomari
+  const raw={};
+  const bytes=n=>raw[n]||(raw[n]=fetch('audio/'+n,{cache:'no-cache'}).then(q=>{if(!q.ok)throw q.status;return q.arrayBuffer()}).catch(e=>{delete raw[n];throw e}));
+  const file=async n=>ctx.decodeAudioData((await bytes(n+'.mp3')).slice(0));
+  const ownSong=async k=>{const a=await db('readonly',q=>q.get(k));return ctx.decodeAudioData((a.data||a).slice(0))};
+  const songBuf=k=>k.startsWith('song')?ownSong(k):file(k);
+
+  // Omat tiedostot säilyvät vain tässä selaimessa
+  const db=(mode,f)=>new Promise((ok,no)=>{const r=indexedDB.open('darts-yleiso',1);r.onupgradeneeded=()=>r.result.createObjectStore('s');r.onerror=()=>no(r.error);
+    r.onsuccess=()=>{const t=r.result.transaction('s',mode),q=f(t.objectStore('s'));t.oncomplete=()=>{ok(q.result);r.result.close()};t.onerror=()=>no(t.error)}});
+  let loaded=null;
+  const loadOwn=()=>loaded||(loaded=(async()=>{for(const[k]of SOUNDS)try{const a=await db('readonly',s=>s.get(k));if(a)own[k]=await ctx.decodeAudioData(a)}catch{}
+    try{mine=[];for(const k of await db('readonly',s=>s.getAllKeys()))if(String(k).startsWith('song'))mine.push([k,(await db('readonly',s=>s.get(k))).name||'Oma laulu'])}catch{}})());
+
+  function wake(){
+    if(!ctx){const A=window.AudioContext||window.webkitAudioContext;if(!A)return false;
+      try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch{}
+      ctx=new A();const lim=ctx.createDynamicsCompressor();lim.threshold.value=-10;lim.ratio.value=8;master=ctx.createGain();amb=ctx.createGain();amb.connect(master);react=ctx.createGain();react.connect(master);master.connect(lim);lim.connect(ctx.destination);master.gain.value=vol;rbus=ctx.createGain();rbus.gain.value=rvol;rbus.connect(lim)}
+    if(ctx.state!=='running')ctx.resume().catch(()=>{});return true;
+  }
+  function voice(b,g,out,fade=.03,max=99){
+    const s=ctx.createBufferSource(),e=ctx.createGain(),t=ctx.currentTime,d=Math.min(b.duration,max);s.buffer=b;e.gain.setValueAtTime(0,t);e.gain.linearRampToValueAtTime(g,t+fade);s.connect(e);e.connect(out);s.start();
+    return{s,e,d,stop(f=.25){const n=ctx.currentTime;try{e.gain.cancelScheduledValues(n);e.gain.setTargetAtTime(0,n,f/3);s.stop(n+f*1.5)}catch{}}};
+  }
+  const duck=(v,sec)=>{const t=ctx.currentTime;amb.gain.cancelScheduledValues(t);amb.gain.setTargetAtTime(v,t,.15);amb.gain.setTargetAtTime(1,t+sec,1)};
+  // Yleisön huuto antaa tilaa tuomarille
+  const under=sec=>{const t=ctx.currentTime;react.gain.cancelScheduledValues(t);react.gain.setTargetAtTime(.45,t,.05);react.gain.setTargetAtTime(1,t+sec-.1,.25)};
+  let turn=0;
+  async function play(k,g=1,force){
+    clearTimeout(hushT);if(!(on||force)||!wake())return;const id=++turn,asked=performance.now();log.push(k+' '+g);
+    let b;try{await loadOwn();b=await get(k)}catch{return}if(id!==turn||!(on||force)||!force&&performance.now()-asked>1500)return;
+    if(now)now.stop(k==='ooh'?.5:.3);
+    const max=k==='roar'?14:k==='final'?600:7;now=voice(b,g,react,.03,max);if(!own[k]&&k!=='final')now.s.playbackRate.value=rnd(.96,1.05);const me=now;
+    if(k!=='final')duck(k==='ooh'?.35:.55,Math.min(b.duration,max)*.7);
+    if(b.duration>max)setTimeout(()=>me.stop(1.5),(max-1.5)*1000);
+  }
+  const quiet=(f=.4)=>{turn++;clearTimeout(hushT);if(now)now.stop(f);now=null};
+  async function ambience(){
+    if(!on||!live||loop||!wake())return;loop={stop(){}};const mine=loop;
+    await loadOwn();const b=await get('murmur');if(loop!==mine)return;
+    const lp=mine.v=voice(b,own.murmur?.5:.34,amb,2);mine.stop=f=>lp.stop(f);lp.s.loop=true;if(!own.murmur){lp.s.loopStart=0;lp.s.loopEnd=b.duration-1}
+    for(const k of['cheer','roar','ooh','aww'])try{await get(k)}catch{}if(loop===mine&&!song)songT=setTimeout(nextSong,3000);
+  }
+  // Laulut vuorottelevat satunnaisessa järjestyksessä, eikä sama tule kahdesti peräkkäin
+  function pick(){
+    const all=[...SONGS.map(q=>q[0]),...mine.map(q=>q[0])].filter(k=>!skip.includes(k));order=order.filter(k=>all.includes(k));
+    if(!order.length){const l=pick.last;order=all.sort(()=>Math.random()-.5);if(order.length>1&&order[0]===l)order.push(order.shift())}
+    return pick.last=order.shift();
+  }
+  async function nextSong(){
+    clearTimeout(songT);if(!live||!on||ending)return;const k=pick();if(!k){songT=setTimeout(nextSong,8000);return}
+    let m;try{m=await songBuf(k)}catch{songT=setTimeout(nextSong,15000);return}
+    if(!live||!on||ending)return;if(song)song.stop(.8);const me=song=voice(m,.62,amb,1.2),len=Math.min(m.duration,75);log.push('laulu '+k);
+    clearTimeout(songT);songT=setTimeout(()=>{if(song===me){me.stop(2);song=null}songT=setTimeout(nextSong,rnd(7,18)*1000)},len*1000);
+  }
+  function hush(){clearTimeout(songT);if(loop)loop.stop(.8);if(song)song.stop(.8);loop=song=null}
+  document.addEventListener('visibilitychange',()=>{if(ctx)document.hidden?ctx.suspend():live&&(on||ref)&&ctx.resume()});
+  for(const ev of['pointerup','keydown'])addEventListener(ev,()=>{if(live&&(on||ref)){wake();ambience()}});
+  // ---------- Tuomari ----------
+  let call=0,talk=null,index=null;
+  const hold=()=>{call++;if(talk)talk.stop(.08);talk=null};
+  async function say(ids,wait=0){
+    hold();if(!ref||!ids.length||!wake())return;const id=call;log.push('tuomari '+ids.join('+'));
+    try{
+      index=index||fetch('audio/referee.json').then(q=>q.json()).catch(e=>{index=null;throw e});
+      const map=await index,all=await bytes('referee.mp3'),B=await Promise.all(ids.map(k=>ctx.decodeAudioData(all.slice(map[k][0],map[k][0]+map[k][1]))));
+      if(wait)await new Promise(q=>setTimeout(q,wait));
+      for(const b of B){if(id!==call)return;talk=voice(b,1,rbus,.005);duck(.4,b.duration);under(b.duration);await new Promise(q=>setTimeout(q,(b.duration-.12)*1000))}
+    }catch{}
+  }
+  function finale(){ending=true;clearTimeout(songT);if(song)song.stop(1);song=null;clearTimeout(hushT);hushT=setTimeout(()=>play('final',.8),6500)}
+  return{play,quiet,say,finale,get songs(){return[...SONGS,...mine]},
+    async test(k){turn++;if(!wake())return;await loadOwn();try{const b=await songBuf(k);if(now)now.stop(.3);now=voice(b,.8,master,.05)}catch{}},
+    async addSong(f){wake();const data=await f.arrayBuffer();await ctx.decodeAudioData(data.slice(0));const k='song-'+Date.now(),name=f.name.replace(/\.[^.]+$/,'').slice(0,40);await db('readwrite',s=>s.put({data,name},k));mine.push([k,name])},
+    async dropSong(k){mine=mine.filter(q=>q[0]!==k);await db('readwrite',s=>s.delete(k))},
+    setRef(o,v,sk){ref=o;rvol=v;skip=sk;if(rbus)rbus.gain.setTargetAtTime(v,ctx.currentTime,.05);if(!o)hold()},get on(){return on},log,get:k=>get(k),hasOwn:k=>!!own[k],
+    later(k,g,ms){clearTimeout(hushT);hushT=setTimeout(()=>play(k,g),ms)},
+    set(o,v){on=o;vol=v;if(master)master.gain.setTargetAtTime(v,ctx.currentTime,.05);if(!on){hush();quiet()}},
+    stage(v){live=v;if(v&&ending){ending=false;quiet(.8)}if(v)ambience();else{ending=false;hush();quiet(.8);hold()}},
+    ready:async()=>{if(wake())await loadOwn()},
+    async put(k,file){wake();const a=await file.arrayBuffer(),b=await ctx.decodeAudioData(a.slice(0));own[k]=b;let kept=true;try{await db('readwrite',s=>s.put(a,k))}catch{kept=false}if(live&&on&&k==='murmur'){hush();ambience()}return kept},
+    async drop(k){delete own[k];try{await db('readwrite',s=>s.delete(k))}catch{}if(live&&on&&k==='murmur'){hush();ambience()}}};
+})();
+</script>
+<script>
+{
+const $=i=>document.getElementById(i),all=(s,r=document)=>[...r.querySelectorAll(s)],KEY='darts-501';
+const calm=matchMedia('(prefers-reduced-motion:reduce)');
+let F={mode:'1',names:['',''],lv:1,fmt:'legs',legs:3,sets:3,setLegs:3,beg:'0',snd:'1',vol:70,ref:'1',rvol:90,off:[],cam:'0',code:''};
+let M=null,S=null,view='setup',entry='',err='',live=null,timer=0,raf=[0,0],shown=[501,501];
+
+// Taulu oikeissa mittasuhteissa, millimetreinä
+{
+  const pt=(r,a)=>{a=(a-90)*Math.PI/180;return(r*Math.cos(a)).toFixed(2)+' '+(r*Math.sin(a)).toFixed(2)};
+  const seg=(a,r1,r2,f)=>`<path fill="${f}" d="M${pt(r1,a-9)}A${r1} ${r1} 0 0 1 ${pt(r1,a+9)}L${pt(r2,a+9)}A${r2} ${r2} 0 0 0 ${pt(r2,a-9)}Z"/>`;
+  let h='<circle r="224" fill="#1c1614"/><circle r="221" fill="none" stroke="#453a36" stroke-width="2"/><g stroke="#cfc8c1" stroke-width=".9">';
+  ORDER.forEach((n,i)=>{const a=i*18,d=i%2===0,s=d?'#1c1614':'#f3e3c6',c=d?'#e03a4b':'#11885f';h+=seg(a,15.9,99,s)+seg(a,99,107,c)+seg(a,107,162,s)+seg(a,162,170,c)});
+  h+='<circle r="15.9" fill="#11885f"/><circle r="6.35" fill="#e03a4b"/></g><g fill="#fff" font-family="Outfit,sans-serif" font-weight="600" font-size="27" text-anchor="middle">';
+  ORDER.forEach((n,i)=>{const[x,y]=pt(196,i*18).split(' ');h+=`<text x="${x}" y="${+y+9}">${n}</text>`});
+  all('.board').forEach(b=>b.innerHTML=h+'</g><g class="ds"></g>');
+}
+$('lv').innerHTML=LEVELS.map((l,i)=>`<button type="button" data-v="${i}">${l.name}<small>keskiarvo noin ${l.avg}</small></button>`).join('');
+$('quick').innerHTML=[26,45,60,85,100,140].map(n=>`<button data-q="${n}">${n}</button>`).join('');
+$('keys').innerHTML=[1,2,3,4,5,6,7,8,9].map(n=>`<button data-k="${n}">${n}</button>`).join('')+'<button data-k="del" class="w">Pyyhi</button><button data-k="0">0</button><button data-k="ok" class="w go"></button>';
+
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({F,M,view}))}catch{}};
+function show(v){
+  const go=()=>{view=v;for(const s of ['setup','game','over','ph'])$(s).hidden=s!==v;scrollTo(0,0);if(v==='setup')drawSetup();if(v==='ph')drawLinks();save()};
+  Crowd.stage(v==='game'||v==='over');
+  if(v!==view&&document.startViewTransition&&!calm.matches)document.startViewTransition(go);else go();
+}
+
+// ---------- Valikko ----------
+const press=(id,v)=>all('button',$(id)).forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===String(v)));
+function drawSetup(){
+  const one=F.mode==='1',sets=F.fmt==='sets';
+  press('mode',F.mode);press('lv',F.lv);press('fmt',F.fmt);press('beg',F.beg);press('snd',F.snd);press('cam',F.cam);$('cp').hidden=F.cam!=='1';$('ch').hidden=F.cam!=='2';
+  $('lvf').hidden=!one;$('n1').hidden=one;$('nm').style.gridTemplateColumns=one?'1fr':'';
+  F.names.forEach((n,i)=>{if($('n'+i).value!==n)$('n'+i).value=n});
+  $('sS').hidden=!sets;$('sS').querySelector('b').textContent=F.sets;
+  $('sL').querySelector('span').textContent=sets?'Legejä setin voittoon':'Legejä voittoon';
+  $('sL').querySelector('b').textContent=sets?F.setLegs:F.legs;
+  $('beg').children[0].textContent=F.names[0].trim()||'Pelaaja 1';
+  $('beg').children[1].textContent=one?'Botti':F.names[1].trim()||'Pelaaja 2';
+  $('cont').hidden=!(M&&M.ev.length&&replay(M).winner<0);
+}
+for(const[id,k]of[['mode','mode'],['lv','lv'],['fmt','fmt'],['beg','beg']])$(id).onclick=e=>{const b=e.target.closest('button');if(b){F[k]=k==='lv'?+b.dataset.v:b.dataset.v;drawSetup();save()}};
+// Yleisön asetukset
+function setCrowd(){Crowd.setRef(F.ref==='1',F.rvol/100,F.off);press('rf',F.ref);press('rf2',F.ref);$('rvol').value=F.rvol;F.vol=+F.vol;Crowd.set(F.snd==='1',F.vol/100);press('snd',F.snd);press('snd2',F.snd);$('vol').value=F.vol}
+function drawCrowd(){$('cl').innerHTML=SOUNDS.map(([k,n])=>`<div><b>${n}<small>${Crowd.hasOwn(k)?'oma tiedosto':'valmis ääni'}</small></b><button data-p="${k}" aria-label="Kuuntele: ${n}">Kuuntele</button>${Crowd.hasOwn(k)?`<button data-r="${k}" aria-label="Poista oma ääni: ${n}">Poista</button>`:`<label>Vaihda<input type="file" accept="audio/*" id="f-${k}" data-f="${k}" aria-label="Vaihda ääni: ${n}"></label>`}</div>`).join('');
+  $('sl').innerHTML=Crowd.songs.map(([k,n])=>{const o=k.startsWith('song'),x=F.off.includes(k);return`<div><b>${esc(n)}<small>${o?'oma laulu':x?'ei soi':'soi vuorollaan'}</small></b><button data-p="${k}" aria-label="Kuuntele: ${esc(n)}">Kuuntele</button>${o?`<button data-r="${k}">Poista</button>`:`<button data-o="${k}" aria-pressed="${!x}">${x?'Ota mukaan':'Jätä pois'}</button>`}</div>`}).join('')}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+$('rf').onclick=$('rf2').onclick=e=>{const v=e.target.dataset.v;if(v){F.ref=v;setCrowd();save()}};
+$('rvol').oninput=e=>{F.rvol=+e.target.value;setCrowd();save()};
+$('rt').onclick=()=>{if(F.ref!=='1'){F.ref='1';setCrowd();save()}Crowd.say(['180'])};
+$('sl').onclick=async e=>{const{p,r,o}=e.target.dataset;if(p)Crowd.test(p);if(r){await Crowd.dropSong(r);drawCrowd()}if(o){F.off=F.off.includes(o)?F.off.filter(k=>k!==o):[...F.off,o];setCrowd();save();drawCrowd()}};
+$('f-song').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{await Crowd.addSong(f);$('cm').textContent='Laulu lisätty kiertoon.';drawCrowd()}catch{$('cm').textContent='Laulua ei voitu lisätä. Kokeile MP3- tai WAV-tiedostoa.'}e.target.value=''};
+$('snd').onclick=$('snd2').onclick=e=>{const v=e.target.dataset.v;if(v){F.snd=v;setCrowd();save();if(view!=='setup')Crowd.stage(true)}};
+$('vol').oninput=e=>{F.vol=+e.target.value;setCrowd();save()};
+$('crb').onclick=$('crb2').onclick=async()=>{setCrowd();drawCrowd();$('crd').showModal();await Crowd.ready();drawCrowd()};
+$('crd').onclose=()=>{if(view!=='over')Crowd.quiet()};
+$('cl').onclick=async e=>{const{p,r}=e.target.dataset;if(p)Crowd.play(p,.9,true);if(r){await Crowd.drop(r);drawCrowd()}};
+$('cl').onchange=async e=>{const k=e.target.dataset.f,file=e.target.files&&e.target.files[0];if(!k||!file)return;
+  try{const kept=await Crowd.put(k,file);$('cm').textContent=kept?'Oma ääni käytössä.':'Ääni toimii nyt, mutta selain ei tallentanut sitä seuraavaa kertaa varten.';drawCrowd();Crowd.play(k,.9,true)}
+  catch{$('cm').textContent='Tiedostoa ei voitu avata. Kokeile MP3- tai WAV-tiedostoa.';e.target.value=''}};
+const step=(k,e)=>{const d=+e.target.dataset.d;if(d){F[k]=Math.max(1,Math.min(15,F[k]+d));drawSetup();save()}};
+$('sS').onclick=e=>step('sets',e);
+$('sL').onclick=e=>step(F.fmt==='sets'?'setLegs':'legs',e);
+for(const i of[0,1])$('n'+i).oninput=e=>{F.names[i]=e.target.value;drawSetup();save()};
+$('form').onsubmit=e=>{e.preventDefault();
+  const nm=i=>F.names[i].trim()||'Pelaaja '+(i+1),sets=F.fmt==='sets';
+  begin({players:[{name:nm(0),bot:null},F.mode==='1'?{name:LEVELS[F.lv].name,bot:F.lv}:{name:nm(1),bot:null}],sets:sets?F.sets:1,legs:sets?F.setLegs:F.legs,bySets:sets,first:F.beg==='r'?Math.floor(Math.random()*2):+F.beg})};
+$('cont').onclick=()=>{show('game');draw();botGo();camOpen()};
+function begin(cfg){stopBot();camReset();M={cfg,ev:[]};entry=err='';shown=[501,501];document.activeElement?.blur();show('game');draw();Crowd.say(['gameon'],500);botGo();camOpen()}
+
+// ---------- Peli ----------
+const avg=(p,d)=>d?(p/d*3).toFixed(1).replace('.',','):'–';
+function count(i,to){
+  const el=all('.sc')[i],from=shown[i];cancelAnimationFrame(raf[i]);shown[i]=to;
+  if(from===to||calm.matches||document.hidden){el.textContent=to;return}
+  const t0=performance.now(),f=t=>{const k=Math.min(1,Math.max(0,(t-t0)/450));el.textContent=Math.round(from+(to-from)*(1-(1-k)**3));if(k<1)raf[i]=requestAnimationFrame(f)};
+  raf[i]=requestAnimationFrame(f);
+}
+const human=()=>M.cfg.players.findIndex(p=>p.bot==null);
+function draw(){
+  S=replay(M);const c=M.cfg,over=S.winner>=0,bot=!over&&S.P[S.cur].bot!=null;
+  $('info').textContent=c.bySets?`Setti ${S.set}, legi ${S.leg}`:`Legi ${S.leg}, ${c.legs} voittoon`;
+  all('.p').forEach((el,i)=>{const p=S.P[i],on=!over&&i===S.cur,q=s=>el.querySelector(s);
+    el.classList.toggle('on',on);
+    q('h2').textContent=p.name;q('.won').textContent=(c.bySets?`Setit ${p.sets}, `:'')+`${c.bySets?'legit':'Legit'} ${p.legs}`;
+    let r=p.score;if(on&&!live&&K.d.length){const t=tally(K.d,p.score);r=t.bust?p.score:t.left}if(on&&live)r=live.bust&&live.n===live.d.length?p.score:p.score-live.d.slice(0,live.n).reduce((a,d)=>a+value(d),0);
+    count(i,r);
+    const w=on&&!bot&&r>0&&checkout(r,3-K.d.length);q('.hint').textContent=w?w.map(lab).join('  '):'';
+    q('.sub').innerHTML=`<span>Ka. ${avg(p.pts,p.darts)}</span>`+(p.last!=null?`<span>Viimeksi ${p.last}</span>`:'');
+  });
+  $('in').hidden=bot;$('bot').hidden=!bot;
+  if(bot)drawBot();
+  if(!over)drawEntry();
+  const can=canUndo();$('undo2').disabled=!can;$('undo').disabled=!can&&!K.d.length;
+  if(over)drawOver();
+  drawCam();
+}
+function drawEntry(){
+  const p=S.P[S.cur],v=$('val'),n=$('note'),left=p.score-+entry,k=!entry&&K.d.length&&tally(K.d,p.score);
+  v.textContent=entry||(k?k.sum:'Heittotulos');v.classList.toggle('nil',!entry&&!k);
+  n.classList.toggle('err',!!err);
+  n.textContent=err||(k?k.bust?'Yli meni':k.win?'Lopetus!':K.note:entry?(left===0?'Lopetus!':left<2?'Yli menee':'Jää '+left):S.msg);
+  const ok=$('keys').lastElementChild;ok.textContent=entry||k?'Kirjaa':'Yli meni';ok.classList.toggle('go',!!(entry||k));
+}
+function fail(t){err=t;drawEntry();const e=$('ent');e.classList.remove('shake');void e.offsetWidth;e.classList.add('shake')}
+const onDouble=r=>r===50||r<=40&&r>1&&r%2===0;
+// Koko vuoron reaktio, kun yksittäisiä tikkoja ei nähty
+function react(tot,before,bust){
+  if(tot===before)Crowd.play('roar');
+  else if(bust||onDouble(before))Crowd.play('aww',.8);
+  else if(tot===180)Crowd.play('roar');
+  else if(tot>=60)Crowd.play('cheer',tot>=140?1:tot>=100?.7:.4);
+  else Crowd.quiet(1);
+}
+function reactDart(d=live.d.slice(0,live.n)){
+  const t=d.at(-1),p=S.P[S.cur],r=p.score-d.reduce((a,x)=>a+value(x),0),was=r+value(t),big=d.filter(x=>x.n===20&&x.m===3).length;
+  if(r===0&&t.m===2)Crowd.play('roar');
+  else if(r<2||onDouble(was))Crowd.play('aww',.8);
+  else if(t.n===20&&t.m===3)big===3?Crowd.play('roar'):Crowd.play('cheer',big===2?.85:.45);
+}
+function add(e,heard){
+  const before=S.P[S.cur].score;if(S.P[S.cur].bot==null)camDone();M.ev.push(e);entry=err='';save();draw();
+  if(!heard)react(e.tot,before,e.bust);
+  if(S.winner>=0){Crowd.say(['match'],300);show('over');Crowd.finale();return}
+  const p=S.P[S.cur],won=e.tot===before,need=p.bot==null&&!won&&checkout(p.score,3);
+  Crowd.say([won?S.msg.includes('setin')?'set':'leg':e.tot?String(e.tot):'noscore',...(need?['require',String(p.score)]:[])],won?300:0);
+  if(p.bot==null&&onDouble(p.score))Crowd.later('ooh',1,need?3600:2000);
+  botGo();camSync();
+}
+function submit(){
+  const p=S.P[S.cur],v=+entry;
+  if(!entry&&K.d.length)return camCommit();
+  if(!entry)return add({tot:0,k:3,bust:1});
+  if(v>180||IMPOSSIBLE.includes(v))return fail(v+' ei onnistu kolmella tikalla');
+  if(v===p.score){
+    const m=minDarts(v);if(!m)return fail(v+' ei voi lopettaa tuplaan');
+    if(m===3)return add({tot:v,k:3});
+    $('kd').innerHTML=[1,2,3].filter(k=>k>=m).map(k=>`<button data-n="${k}">${k}.</button>`).join('');
+    return $('ask').showModal();
+  }
+  add(p.score-v<2?{tot:0,k:3,bust:1}:{tot:v,k:3});
+}
+$('kd').onclick=e=>{const k=+e.target.dataset.n;if(k){$('ask').close();add({tot:S.P[S.cur].score,k})}};
+function key(k){
+  if(S.P[S.cur].bot!=null||S.winner>=0)return;
+  if(k==='ok')return submit();
+  err='';
+  if(k==='del')entry=entry.slice(0,-1);else if(entry.length<3)entry=entry==='0'?k:entry+k;
+  clearTimeout(K.timer);if(!entry&&K.d.length)camWait();
+  drawEntry();
+}
+$('keys').onclick=e=>{const k=e.target.dataset.k;if(k)key(k)};
+$('quick').onclick=e=>{const q=e.target.dataset.q;if(q){entry=q;submit()}};
+addEventListener('keydown',e=>{
+  if(view!=='game'||document.querySelector('dialog[open]')||e.ctrlKey||e.metaKey||e.altKey)return;
+  if(/^\d$/.test(e.key))key(e.key);else if(e.key==='Backspace')key('del');
+  else if(e.key==='Enter'&&(entry||K.d.length)){e.preventDefault();key('ok')}
+});
+// Bottia vastaan kumotaan myös botin vastaheitto
+function canUndo(){return M.ev.some((_,i)=>!M.ev[i].d)}
+function undo(){
+  // Kesken olevasta vuorosta poistetaan ensin viimeisin tikka
+  if(view==='game'&&K.d.length){K.d.pop();K.edited=true;clearTimeout(K.timer);K.note='';Crowd.quiet();draw();return}
+  if(!canUndo())return;stopBot();Crowd.quiet();Crowd.say([]);if(view==='over')Crowd.stage(false);
+  while(M.ev.length&&M.ev.at(-1).d)M.ev.pop();
+  const e=M.ev.pop();camReset();entry=err='';if(e.h){K.d=e.h.map(d=>({...d}));K.edited=K.held=true;K.note='Korjaa tikka tai kirjaa.'}save();if(view!=='game')show('game');draw();
+}
+$('undo').onclick=$('undo2').onclick=undo;
+
+// ---------- Botti ----------
+function stopBot(){clearTimeout(timer);live=null}
+function botGo(){
+  stopBot();if(view==='setup'&&!M||S.winner>=0)return;
+  const p=S.P[S.cur];if(p.bot==null)return;
+  K.d=[];live={...botTurn(p.score,LEVELS[p.bot].sd),n:0};draw();
+  const wait=ms=>{if(!live.n&&F.ref==='1')ms+=500;const r=p.score-live.d.slice(0,live.n).reduce((a,x)=>a+value(x),0);
+    if(Crowd.on&&onDouble(r)){Crowd.later('ooh',1,live.n?500:300);ms=live.n?3600:3300}timer=setTimeout(next,ms)};
+  const next=()=>{live.n++;draw();reactDart();if(live.n<live.d.length)wait(750);else timer=setTimeout(()=>botEnd(true),1300)};
+  wait(900);
+}
+function botEnd(heard){if(!live)return;const{tot,k,d,bust}=live;stopBot();add({tot,k,d,...(bust?{bust}:{})},heard)}
+function drawBot(){
+  const d=live?live.d.slice(0,live.n):[],g=$('bot').querySelector('.ds');
+  while(g.children.length>d.length)g.lastChild.remove();
+  for(let i=g.children.length;i<d.length;i++)g.insertAdjacentHTML('beforeend',`<g transform="translate(${d[i].x} ${d[i].y})"><g class="dart"><circle r="9" fill="#fff" stroke="#1c1614" stroke-width="3"/><circle r="3.2" fill="#1c1614"/></g></g>`);
+  all('#bs span').forEach((s,i)=>s.textContent=d[i]?lab(d[i]):'');
+}
+$('skip').onclick=()=>botEnd(false);
+
+// ---------- Tilastot ja lopetus ----------
+function table(){
+  const t=document.createElement('table'),h=t.createTHead().insertRow(),b=t.createTBody();
+  for(const x of[S.P[0].name,'',S.P[1].name]){const c=document.createElement('th');c.textContent=x;h.append(c)}
+  for(const[l,f]of[['Keskiarvo',p=>avg(p.pts,p.darts)],['Ensimmäiset 9 tikkaa',p=>avg(p.p9,p.d9)],['Paras vuoro',p=>p.hi],['180',p=>p.c180],['140–179',p=>p.c140],['100–139',p=>p.c100],['Paras lopetus',p=>p.co||'–'],['Lyhin legi, tikkaa',p=>p.best||'–'],['Voitetut legit',p=>p.allLegs]])
+    b.insertAdjacentHTML('beforeend',`<tr><td>${f(S.P[0])}</td><th>${l}</th><td>${f(S.P[1])}</td></tr>`);
+  return t.innerHTML;
+}
+function drawOver(){
+  const w=S.P[S.winner],k=M.cfg.bySets?'sets':'legs';
+  $('wf').style.background=S.winner?'var(--green)':'var(--red)';
+  $('wf').children[0].textContent=w.name+' voitti!';
+  $('wf').children[1].textContent=S.P[0][k]+'–'+S.P[1][k];
+  $('wf').children[2].textContent=M.cfg.bySets?'Setit':'Legit';
+  $('over').querySelector('table').innerHTML=table();
+}
+$('stb').onclick=()=>{$('std').querySelector('table').innerHTML=table();$('std').showModal()};
+$('menu').onclick=$('menu2').onclick=()=>{stopBot();camReset();show('setup')};
+$('again').onclick=()=>begin({...M.cfg,first:1-M.cfg.first});
+all('dialog').forEach(d=>d.onclick=e=>{if(e.target===d||'x'in e.target.dataset)d.close()});
+
+// ---------- Kamera ----------
+// K = kameralla luettu, vielä kirjaamaton vuoro. last = kameran viimeisin tila.
+const K={id:0,d:[],seen:0,edited:false,held:false,done:{id:0,n:0},note:'',timer:0,last:null,edit:null,mult:1};
+let dsHtml='',own=null,phone=null,room=null,joined='',linkErr='';
+const camOn=()=>F.cam!=='0';
+// Laskee tikat järjestyksessä ja pysähtyy, kun vuoro päättyy
+function tally(d,score){let left=score,n=0;for(const x of d){left-=value(x);n++;if(left<2)break}const win=left===0&&d[n-1].m===2,bust=!win&&left<2;return{left,n,win,bust,sum:score-left,full:n===3||win||bust}}
+function camReset(){clearTimeout(K.timer);Object.assign(K,{id:0,d:[],seen:0,edited:false,held:false,gone:false,note:''});const c=K.last&&K.last.c;if(c&&c.d.length)K.done={id:c.id,n:c.d.length}}
+function camDone(){const c=K.last&&K.last.c;clearTimeout(K.timer);
+  // Kirjattu vuoro ohitetaan, kunnes kamera on nähnyt taulun tyhjenevän
+  if(c&&(K.id===c.id||!K.id))K.done={id:c.id,n:c.d.length};Object.assign(K,{id:0,d:[],seen:0,edited:false,held:false,gone:false,note:''})}
+function camCommit(){
+  if(!K.d.length||!S||S.winner>=0||S.P[S.cur].bot!=null)return;
+  const p=S.P[S.cur],t=tally(K.d,p.score),h=K.d.slice(0,t.n).map(({n,m,u})=>({n,m,u}));
+  add(t.win?{tot:p.score,k:t.n,h}:t.bust?{tot:0,k:3,bust:1,h}:{tot:t.sum,k:3,h},true);
+}
+// Täysi vuoro kirjataan hetken päästä, jotta väärän tikan ehtii korjata
+function camWait(){
+  clearTimeout(K.timer);if(!K.d.length||K.held||entry||$('dp').open)return;
+  const t=tally(K.d,S.P[S.cur].score);
+  if(t.full){K.note='Kirjaan pian.';K.timer=setTimeout(camCommit,2600)}
+  else if(K.gone){K.note=`Näin vain ${K.d.length===1?'yhden tikan':'kaksi tikkaa'}. Kirjaan pian, lisää puuttuva tästä.`;K.timer=setTimeout(camCommit,10000)}
+  else K.note='';
+}
+function camMerge(list){
+  const all=list.slice(0,3).map(([n,m,u])=>({n,m,u})),old=K.d.length;
+  const add=K.edited?all.slice(K.seen):all.slice(old);
+  if(K.edited)K.d=K.d.concat(add).slice(0,3);else K.d=all;
+  K.seen=all.length;
+  if(K.d.length>old){const t=tally(K.d,S.P[S.cur].score);if(old<t.n){reactDart(K.d.slice(0,t.n));if(!t.full&&onDouble(t.left))Crowd.later('ooh',1,600)}}
+}
+const clean=q=>q&&Number.isFinite(q.id)&&Array.isArray(q.d)?{id:q.id,d:q.d.slice(0,3).filter(d=>Array.isArray(d)&&(ORDER.includes(d[0])||d[0]===25||d[0]===0)&&[1,2,3].includes(d[1])&&!(d[0]===25&&d[1]===3)).map(d=>[d[0],d[0]?d[1]:1,d[2]?1:0])}:null;
+function camState(s){
+  if(!s||typeof s!=='object')return;const c=clean(s.c);if(!c)return;
+  K.last={run:!!s.run,on:!!s.on,t:String(s.t||'').slice(0,120),c,p:clean(s.p)};camSync();
+}
+function camSync(){
+  const s=K.last;drawCam();if(!s||!camOn()||view!=='game'||!S||S.winner>=0||S.P[S.cur].bot!=null)return;
+  if(K.done.id===s.c.id&&K.done.n)return;
+  if(K.id&&s.c.id!==K.id&&s.p&&s.p.id===K.id)camMerge(s.p.d);
+  if(s.c.id!==K.id){
+    if(K.d.length){
+      // Tikat on otettu pois. Jos seuraava heitto on jo taulussa, edellinen vuoro kirjataan heti.
+      if(s.c.d.length){K.gone=false;return camCommit()}
+      if(!K.gone){K.gone=true;camWait()}draw();return;
+    }
+    Object.assign(K,{id:s.c.id,d:[],seen:0,edited:false,held:false,gone:false,note:''});
+  }
+  const was=JSON.stringify(K.d);camMerge(s.c.d);
+  if(JSON.stringify(K.d)!==was){if(!K.held)camWait();draw()}
+}
+function linkText(){
+  if(linkErr)return[0,linkErr];const s=K.last;
+  if(F.cam==='1'&&!s)return[0,'Odotan puhelinta'];
+  if(!s||!s.on)return[0,F.cam==='1'?'Puhelin yhdistetty. Käynnistä kamera puhelimesta.':'Kamera ei ole käynnissä.'];
+  if(!s.run)return[0,F.cam==='1'?'Puhelin yhdistetty. Kohdista taulu puhelimesta.':'Kohdista taulu.'];
+  return[1,s.t||'Kamera toimii.'];
+}
+function drawCam(){
+  const on=camOn(),[ok,t]=linkText();
+  $('cs').hidden=!on;$('game').classList.toggle('cam',on);$('ds').hidden=!on;$('quick').hidden=on;
+  $('cop').hidden=F.cam!=='2';$('ccl').hidden=!(K.last&&K.last.run);
+  $('cst').textContent=t;$('cst').classList.toggle('ok',!!ok);
+  $('cl1').textContent=K.last&&!linkErr?'Puhelin yhdistetty':t;$('cl1').classList.toggle('ok',!!K.last&&!linkErr);
+  const h=on&&S?[0,1,2].map(i=>{const d=K.d[i];return`<button data-i="${i}" class="${d?d.u?'un':'has':''}" aria-label="Tikka ${i+1}: ${d?lab(d):'ei vielä'}">${d?lab(d):i+1+'. tikka'}</button>`}).join(''):'';if(h!==dsHtml)$('ds').innerHTML=dsHtml=h;
+  if(room&&myRole==='game'){const p=S&&view==='game'&&S.winner<0?S.P[S.cur]:null;tellRoom({role:'game',who:p?p.name.slice(0,20):'',left:p?p.score:null})}
+}
+// Tikan korjaus
+$('dn').innerHTML=[...Array(20)].map((_,i)=>`<button data-n="${i+1}">${i+1}</button>`).join('')+'<button data-n="25" style="grid-column:span 3">25 / Bull</button><button data-n="0" style="grid-column:span 2">Huti</button>';
+const mulp=()=>all('button',$('dm')).forEach(b=>b.setAttribute('aria-pressed',+b.dataset.m===K.mult));
+$('ds').onclick=e=>{const b=e.target.closest('[data-i]');if(!b||S.P[S.cur].bot!=null)return;const i=Math.min(+b.dataset.i,K.d.length),d=K.d[i];clearTimeout(K.timer);K.edit=[i,false];K.mult=d?d.m:1;mulp();$('dd').hidden=!d;$('di').hidden=!d||K.d.length>2;$('dp').querySelector('h2').textContent='Mihin tikka osui?';$('dp').showModal()};
+$('dm').onclick=e=>{if(e.target.dataset.m){K.mult=+e.target.dataset.m;mulp()}};
+$('di').onclick=()=>{K.edit[1]=true;$('di').hidden=$('dd').hidden=true;$('dp').querySelector('h2').textContent='Mikä tikka puuttui?'};
+const fixed=()=>{K.edited=true;K.held=false;entry=err='';$('dp').close();draw()};
+$('dn').onclick=e=>{if(e.target.dataset.n==null)return;const n=+e.target.dataset.n,m=n===0?1:n===25?Math.min(2,K.mult):K.mult,[i,ins]=K.edit;K.d.splice(i,ins?0:1,{n,m});K.d.length=Math.min(3,K.d.length);fixed()};
+$('dd').onclick=()=>{K.d.splice(K.edit[0],1);fixed()};
+$('dp').addEventListener('close',()=>{camWait();if(view==='game'&&S)drawEntry()});
+$('ccl').onclick=()=>{if(F.cam==='2'){if(own)own.clear()}else tellRoom({clear:Date.now()});camReset();draw()};
+// Kamera tällä laitteella
+let mod=null;const loadCam=()=>mod=mod||import('./camera/camera.js').catch(e=>{mod=null;throw e});
+function camFull(v){$('cw').className=v?'full':own&&own.active()?'':'off';$('ch1').toggleAttribute('mini',!v)}
+async function camOpen(force){
+  if(F.cam!=='2'||!force&&own&&own.running())return;
+  camFull(true);if(own)return;
+  try{const m=await loadCam();if(!own)own=m.createCamera($('ch1'),s=>{const ran=K.last&&K.last.run;camState(s);if(s.run&&!ran)camFull(false);if(!s.on&&!$('cw').classList.contains('full'))camFull(false)})}
+  catch{linkErr='Kameraa ei voitu ladata.';camFull(false);drawCam()}
+}
+$('cop').onclick=()=>camOpen(true);$('cwx').onclick=()=>camFull(false);
+// Yhteys laitteiden välillä: molemmat avaavat saman pelin ja menevät koodin mukaiseen huoneeseen
+let sent={},wantRoom='',retry=0,myRole='';
+function tellRoom(o){if(!room)return;const n={};for(const k in o)if(JSON.stringify(o[k])!==JSON.stringify(sent[k]))n[k]=o[k];if(!Object.keys(n).length)return;Object.assign(sent,n);room.presence(n).catch(()=>{for(const k in n)delete sent[k]})}
+async function link(code,role){
+  const name=code?'kamera-'+code:'',key=name+role;if(wantRoom===key)return;wantRoom=key;myRole=role;clearTimeout(retry);
+  const old=room;room=null;sent={};if(old)old.leave().catch(()=>{});
+  if(role==='game')K.last=null;linkErr='';if(!code)return drawLinks();
+  const again=t=>{if(wantRoom!==key)return;room=null;linkErr=t;if(role==='game')K.last=null;drawLinks();retry=setTimeout(()=>{if(wantRoom===key){wantRoom='';link(code,role)}},4000)};
+  drawLinks();
+  try{
+    const r=window.Yhteys&&window.WebSocket?Yhteys:null;if(wantRoom!==key)return;
+    if(!r){linkErr='Yhteys ei toimi tässä näkymässä. Avaa peli tavallisessa selaimessa.';return drawLinks()}
+    const q=await r.join(name,role);if(wantRoom!==key){q.leave().catch(()=>{});return}
+    room=q;linkErr='';tellRoom({role});
+    q.onPeers(({peers})=>{if(room!==q)return;
+      const them=peers.filter(p=>!p.sameTab&&p.kind==='viewer'&&!p.guest&&p.presence.role===(role==='game'?'cam':'game')).sort((a,b)=>b.updatedAt-a.updatedAt)[0];
+      if(role==='game'){if(them){if(them.presence.s)camState(them.presence.s);else K.last=K.last||{run:false,on:false,t:'',c:{id:0,d:[]},p:null}}else K.last=null;drawLinks()}
+      else phonePeer(them)},()=>again('Yhteys katkesi. Yritän uudelleen.'));
+    drawLinks();
+  }catch(e){again(e&&e.code==='not_permitted'?'Laitteita ei voi yhdistää tässä näkymässä.':'Yhteys ei onnistunut. Yritän uudelleen.')}
+}
+function drawLinks(){if(view==='ph'){$('cl2').textContent=linkErr||(peer?'Yhdistetty peliin':'Odotan peliä. Tarkista koodi.');$('cl2').classList.toggle('ok',!!peer&&!linkErr)}else drawCam()}
+// Puhelimen puoli
+let peer=null,wiped=0;
+function phonePeer(p){
+  const first=!peer;peer=p||null;const g=p?p.presence:{};
+  $('pn').textContent=typeof g.who==='string'?g.who:'';$('ps').textContent=Number.isFinite(g.left)?g.left:'';
+  if(Number.isFinite(g.clear)&&g.clear!==wiped){if(!first&&phone)phone.clear();wiped=g.clear}
+  drawLinks();
+}
+async function camView(code){
+  F.pcode=code||'';show('ph');$('pw').hidden=!!code;$('pg').hidden=$('ch2').hidden=!code;peer=null;$('pc').value=code||'';
+  if(!code){link('','cam');return}
+  link(code,'cam');
+  try{const m=await loadCam();if(!phone)phone=m.createCamera($('ch2'),s=>tellRoom({s}))}catch{linkErr='Kameraa ei voitu ladata.';drawLinks()}
+}
+$('tocam').onclick=()=>camView('');
+$('pw').onsubmit=e=>{e.preventDefault();const c=$('pc').value.replace(/\D/g,'');if(c.length===6)camView(c);else $('pc').focus()};
+$('phx').onclick=()=>{if(phone&&phone.active())phone.stop();F.pcode='';show('setup');camMode()};
+$('cam').onclick=e=>{const b=e.target.closest('button');if(b){F.cam=b.dataset.v;if(F.cam!=='2'&&own&&own.active())own.stop();camReset();K.last=null;K.done={id:0,n:0};drawSetup();save();camMode()}};
+function camMode(){if(F.cam==='1'){if(!/^\d{6}$/.test(F.code)){F.code=String(100000+Math.floor(Math.random()*900000));save()}$('code').textContent=F.code;qr();link(F.code,'game')}else link('','game');drawCam()}
+let qrs=null;
+function qr(){
+  if(!window.qrcode){qrs=qrs||new Promise((ok,no)=>{const s=document.createElement('script');s.src='camera/qrcode.js';s.onload=ok;s.onerror=no;document.head.append(s)});qrs.then(qr,()=>{$('qr').hidden=true});return}
+  const q=qrcode(0,'M');q.addData(location.href.split('#')[0]+'#kamera-'+F.code);q.make();$('qr').innerHTML=q.createSvgTag({scalable:true,margin:0,alt:'QR-koodi, joka avaa kameran puhelimessa'});
+}
+const hashCode=()=>(/^#kamera-(\d{6})$/.exec(location.hash)||[])[1];
+addEventListener('hashchange',()=>{const c=hashCode();if(c)camView(c)});
+
+const okM=m=>m&&m.cfg&&Array.isArray(m.cfg.players)&&m.cfg.players.length===2&&Array.isArray(m.ev);
+const hot=null;
+if(hot&&hot.snapshot)hot.snapshot(()=>({F,M,view,entry}));
+function start(d){
+  d=d||{};if(!d.F)try{d=JSON.parse(localStorage.getItem(KEY))||{}}catch{d={}}
+  if(d.F)F={...F,...d.F};if(okM(d.M))M=d.M;entry=d.entry||'';
+  setCrowd();drawSetup();
+  const hc=hashCode();if(hc||d.view==='ph'&&F.pcode){camView(hc||F.pcode);return}
+  camMode();
+  if(M&&(d.view==='game'||d.view==='over')){S=replay(M);shown=S.P.map(p=>p.score);all('.sc').forEach((e,i)=>e.textContent=shown[i]);draw();show(S.winner>=0?'over':'game');botGo();if(S.winner<0)camOpen()}
+}
+if(hot&&hot.ready)hot.ready(start);else start(hot&&hot.data);
+}
+</script></body></html>
