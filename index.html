@@ -290,7 +290,7 @@ const Crowd=(()=>{
   const buf={},own={},making={};let ctx,master,amb,react,on=true,vol=.7,ref=true,rvol=.9,rbus,ending=false,skip=[],order=[],mine=[],live=false,loop=null,songT=0,hushT=0,song=null,now=null,log=[];
 
   // Yleisön äänet ovat oikeita nauhoituksia
-  const get=k=>own[k]||buf[k]||(k==='final'?file('saints'):making[k]||(making[k]=file(k).then(b=>buf[k]=b,e=>{delete making[k];throw e})));
+  const get=k=>own[k]||buf[k]||(k==='final'?file('westham'):making[k]||(making[k]=file(k).then(b=>buf[k]=b,e=>{delete making[k];throw e})));
   // Valmiit tiedostot: laulut ja tuomari
   const raw={};
   const bytes=n=>raw[n]||(raw[n]=fetch('audio/'+n,{cache:'no-cache'}).then(q=>{if(!q.ok)throw q.status;return q.arrayBuffer()}).catch(e=>{delete raw[n];throw e}));
