@@ -11,6 +11,6 @@ The phone and the game are connected with a six-digit code. The picture is proce
 ## Sounds and libraries
 
 - Crowd noise and the songs West Ham and Seven Nation: Pixabay (freesound_community 51512 and 77370, morganfilm 638413), Pixabay Content License
-- Crowd songs 1–7: own recordings from the stands of a darts match
+- Crowd songs 1–7 and the closing song: own recordings from the stands of a darts match
 - The referee's voice is AI-generated (Supertonic 3).
 - [PeerJS](https://github.com/peers/peerjs) and [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator), MIT License
