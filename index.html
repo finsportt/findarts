@@ -99,6 +99,22 @@ input::placeholder{color:var(--mut)}
 .st thead th{font:700 20px/1.1 var(--big);overflow-wrap:anywhere}
 .st tbody th{color:var(--mut);font-size:15px}
 
+/* Pelaajat ja tilastot */
+#who{display:flex;flex-wrap:wrap;gap:6px}#who:empty{display:none}
+#who button{min-height:44px;padding:6px 14px;font-size:16px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#who [aria-pressed=true]{background:var(--plate);color:var(--on)}
+#sm:empty{display:none}#sm{font-weight:600}
+#hs{max-width:640px;margin:auto;padding:12px 20px 40px}
+#hs .bar{margin-bottom:18px}#hs .bar h2{flex:1;font:700 34px/1.1 var(--big);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#hb{display:grid;gap:10px}#hb h3{font:700 24px/1.1 var(--big);margin:20px 0 0}
+#hb .row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 14px;align-items:center;text-align:left;width:100%;min-height:64px;padding:10px 16px}
+.row b{font:700 24px/1.15 var(--big);overflow-wrap:anywhere}.row small{grid-column:1;font-weight:400;font-size:15px;color:var(--mut)}
+.row i{grid-column:2;grid-row:1/3;font:700 30px/1 var(--big);text-align:right}.row i small{display:block;font:400 14px/1.3 Barlow,sans-serif}
+.m{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center;padding:10px 0;border-top:1px solid var(--soft2)}
+.m b{font:700 21px/1.2 var(--big);overflow-wrap:anywhere}.m small{display:block;font-size:14px;color:var(--mut)}
+.m div{display:flex;gap:6px}.m button,#hb .addb{min-height:44px;font-size:15px;padding:8px 12px}
+.addb{border-radius:14px}
+.kv{width:100%;border-collapse:collapse}.kv th{text-align:left;font-weight:500;color:var(--mut);font-size:16px}.kv td{text-align:right;font:700 26px/1.1 var(--big)}.kv td,.kv th{padding:8px 0;border-bottom:1px solid var(--soft2)}
 /* Kamera */
 #cs{display:flex;gap:10px;align-items:center;min-height:52px}
 #game.cam{grid-template-rows:auto auto minmax(180px,1fr) auto;min-height:690px}
@@ -155,7 +171,7 @@ dialog>button{width:100%;margin-top:12px}
   <div class="hero"><div class="vs"></div><h1><span>501</span><span class="bd"><img src="logo.png" alt="Finsport" width="646" height="275"><small></small></span></h1><div class="vs"></div></div>
   <form id="form">
     <div class="seg" id="mode"><button type="button" data-v="1">Against a bot</button><button type="button" data-v="2">Two players</button></div>
-    <div class="f"><span>Players</span><div class="two" id="nm"><input id="n0" maxlength="14" placeholder="Player 1" aria-label="Player 1 name" autocomplete="off"><input id="n1" maxlength="14" placeholder="Player 2" aria-label="Player 2 name" autocomplete="off"></div></div>
+    <div class="f"><span>Players</span><div class="two" id="nm"><input id="n0" maxlength="14" placeholder="Player 1" aria-label="Player 1 name" autocomplete="off"><input id="n1" maxlength="14" placeholder="Player 2" aria-label="Player 2 name" autocomplete="off"></div><div id="who" aria-label="Saved players"></div><button type="button" id="pls">Players and stats</button></div>
     <fieldset class="f" id="lvf"><legend>Bot level and three-dart average</legend><div id="lv"></div></fieldset>
     <fieldset class="f"><legend>Match length</legend>
       <div class="seg" id="fmt"><button type="button" data-v="legs">Legs</button><button type="button" data-v="sets">Sets</button></div>
@@ -171,7 +187,7 @@ dialog>button{width:100%;margin-top:12px}
       <p class="mut" id="ch" hidden>The camera opens when you start the game. Put the device on a stand so that the whole board is visible.</p>
       <button type="button" id="tocam">Use this device as camera</button>
     </fieldset>
-    <div class="foot"><button type="button" id="cont">Resume game</button><button class="go">Start game</button></div>
+    <div class="foot"><p id="sm" role="alert"></p><button type="button" id="cont">Resume game</button><button class="go">Start game</button></div>
   </form>
 </section>
 
@@ -197,9 +213,12 @@ dialog>button{width:100%;margin-top:12px}
 
 <section id="over" hidden>
   <div id="wf"><h2></h2><p></p><small></small></div>
-  <div class="end"><div class="two"><button id="again" class="go">Rematch</button><button id="menu2">Menu</button></div><table class="st"></table><button id="undo2">Undo last throw</button></div>
+  <div class="end"><div class="two"><button id="again" class="go">Rematch</button><button id="menu2">Menu</button></div><table class="st"></table><button id="hh">Head to head</button><button id="undo2">Undo last throw</button></div>
 </section>
 
+<section id="hs" hidden><div class="bar"><h2></h2><button id="hx">Back</button></div><div id="hb"></div></section>
+
+<dialog id="rs"><h2>Continue your match?</h2><p id="rt1"></p><button id="ry" class="go">Continue</button><button id="rn">Start a new match</button><button data-x>Cancel</button></dialog>
 <dialog id="ask"><h2>Which dart did you finish on?</h2><div id="kd"></div><button data-x>Cancel</button></dialog>
 <dialog id="dp"><h2>Where did the dart land?</h2><div id="dm"><button data-m="1">Single</button><button data-m="2">Double</button><button data-m="3">Treble</button></div><div id="dn"></div><div class="two"><button id="di">A dart is missing before this</button><button id="dd">Remove dart</button></div><button data-x>Cancel</button></dialog>
 <dialog id="crd"><h2>Sound</h2>
@@ -415,9 +434,45 @@ $('lv').innerHTML=LEVELS.map((l,i)=>`<button type="button" data-v="${i}">Level $
 $('quick').innerHTML=[26,45,60,85,100,140].map(n=>`<button data-q="${n}">${n}</button>`).join('');
 $('keys').innerHTML=[1,2,3,4,5,6,7,8,9].map(n=>`<button data-k="${n}">${n}</button>`).join('')+'<button data-k="del" class="w">Delete</button><button data-k="0">0</button><button data-k="ok" class="w go"></button>';
 
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({F,M,view}))}catch{}};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({F,M,view}))}catch{}Log.put()};
+// ---------- Pelaajat ja pelihistoria: jokainen ottelu omassa avaimessaan ----------
+const Log=(()=>{
+  const PRE=KEY+'-m-',SUM=['pts','darts','p9','d9','hi','c100','c140','c180','co','best','allLegs','sets','legs'];
+  let mem=null,last='',full=false;
+  const num=x=>Number.isFinite(+x)?Math.max(0,+x):0,tidy=n=>String(n||'').trim().replace(/\s+/g,' ');
+  // Botti tunnistetaan tasosta, ihminen nimestä. Nimetön pelaaja ei kerrytä tilastoja.
+  const key=q=>q.bot!=null?'bot:'+q.bot:/^Player [12]$/.test(tidy(q.name))||!tidy(q.name)?null:'n:'+tidy(q.name).toLowerCase();
+  const list=()=>{if(!mem){mem=new Map();try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith(PRE))try{const r=clean(JSON.parse(localStorage.getItem(k)));if(r)mem.set(r.id,r)}catch{}}}catch{}}return[...mem.values()].sort((a,b)=>b.u-a.u)};
+  function clean(r){
+    if(!r||typeof r.id!=='string'||!/^[\w-]{1,40}$/.test(r.id)||!r.cfg||!Array.isArray(r.cfg.players)||r.cfg.players.length!==2||!Array.isArray(r.s)||r.s.length!==2)return null;
+    const c=r.cfg,players=c.players.map(q=>{const bot=q&&q.bot!=null&&LEVELS[q.bot]?+q.bot:null;return{name:bot!=null?LEVELS[bot].name:tidy(q&&q.name).slice(0,20),bot}});
+    const cfg={players,sets:num(c.sets)||1,legs:num(c.legs)||1,bySets:!!c.bySets,first:c.first?1:0},w=[0,1].includes(r.w)?r.w:-1;
+    const o={id:r.id,t:num(r.t),u:num(r.u),cfg,w,s:r.s.map(x=>Object.fromEntries(SUM.map(k=>[k,num(x&&x[k])])))};
+    if(w<0){if(!Array.isArray(r.ev)||!r.ev.length)return null;o.ev=r.ev.map(e=>({tot:num(e.tot),k:num(e.k)||3,...(e.bust?{bust:1}:{}),...(e.d?{d:1}:{}),...(Array.isArray(e.h)?{h:e.h.slice(0,3).filter(d=>d&&(d.n===0||d.n===25||ORDER.includes(d.n))&&[1,2,3].includes(d.m)).map(d=>({n:d.n,m:d.m}))}:{})}))}
+    return o;
+  }
+  const store=r=>{list();mem.set(r.id,r);try{localStorage.setItem(PRE+r.id,JSON.stringify(r));full=false;return true}catch{full=true;return false}};
+  const drop=id=>{list();mem.delete(id);try{localStorage.removeItem(PRE+id)}catch{}};
+  function put(){
+    if(!M)return;if(!M.id){M.id=Date.now().toString(36)+Math.random().toString(36).slice(2,8);M.t=Date.now()}
+    const now=M.id+':'+M.ev.length;if(now===last)return;last=now;
+    if(!M.ev.length||!M.cfg.players.some(q=>q.bot==null&&key(q))){if(mem&&mem.has(M.id))drop(M.id);return}
+    const s=replay(M),r=clean({id:M.id,t:M.t,u:Date.now(),cfg:M.cfg,w:s.winner,s:s.P,ev:M.ev});if(r)store(r);
+  }
+  addEventListener('storage',e=>{if(!e.key||e.key.startsWith(PRE))mem=null});
+  // Kaikki yhden pelaajan ottelut, halutessa vain yhtä vastustajaa vastaan. i = pelaajan paikka ottelussa
+  const of=(k,o)=>list().flatMap(r=>{const ks=r.cfg.players.map(key),i=ks.indexOf(k);return i<0||o&&ks[1-i]!==o?[]:[{r,i,o:ks[1-i]}]});
+  const total=x=>{const a=Object.fromEntries(SUM.map(k=>[k,0]));a.n=a.won=a.lost=0;
+    for(const{r,i}of x){const q=r.s[i];for(const k of SUM)a[k]=k==='hi'||k==='co'?Math.max(a[k],q[k]):k==='best'?(q[k]?a[k]?Math.min(a[k],q[k]):q[k]:a[k]):a[k]+q[k];if(r.w>=0){a.n++;if(r.w===i)a.won++;else a.lost++}}return a};
+  const names=()=>{const m=new Map();for(const r of list())for(const q of r.cfg.players){const k=key(q);if(q.bot==null&&k&&!m.has(k))m.set(k,q.name)}return m};
+  const name=k=>k==null?'Unnamed player':k.startsWith('bot:')?LEVELS[k.slice(4)].name:names().get(k)||k.slice(2);
+  return{put,drop,key,tidy,list,of,total,names,name,full:()=>full,
+    open:(a,b)=>a&&b?of(a,b).map(x=>x.r).find(r=>r.w<0):null,
+    pack:()=>JSON.stringify({app:'findarts',v:1,m:list()}),
+    unpack(t){const d=JSON.parse(t);if(d.app!=='findarts'||!Array.isArray(d.m))throw 0;let n=0;for(const x of d.m){const r=clean(x);if(!r)continue;const old=list().find(q=>q.id===r.id);if(old&&old.u>=r.u)continue;if(!store(r))throw Error('full');n++}return n}};
+})();
 function show(v){
-  const go=()=>{view=v;for(const s of ['setup','game','over','ph'])$(s).hidden=s!==v;scrollTo(0,0);if(v==='setup')drawSetup();if(v==='ph')drawLinks();save()};
+  const go=()=>{view=v;for(const s of ['setup','game','over','ph','hs'])$(s).hidden=s!==v;scrollTo(0,0);if(v==='setup')drawSetup();if(v==='ph')drawLinks();if(v==='hs')drawHs();save()};
   Crowd.stage(v==='game'||v==='over');
   if(v!==view&&document.startViewTransition&&!calm.matches)document.startViewTransition(go);else go();
 }
@@ -436,6 +491,8 @@ function drawSetup(){
   $('beg').children[1].textContent=one?'Bot':F.names[1].trim()||'Player 2';
   const vs=all('.vs');vs[0].textContent=F.names[0].trim()||'Player 1';vs[1].textContent=one?LEVELS[F.lv].name:F.names[1].trim()||'Player 2';
   document.querySelector('.hero small').textContent=sets?`${F.sets} ${F.sets===1?'set':'sets'} to win`:`${F.legs} ${F.legs===1?'leg':'legs'} to win`;
+  $('sm').textContent='';
+  const now=F.names.slice(0,one?1:2).map(n=>Log.key({name:n}));$('who').innerHTML=[...Log.names()].slice(0,10).map(([k,n])=>`<button type="button" data-n="${esc(n)}" aria-pressed="${now.includes(k)}">${esc(n)}</button>`).join('');
   $('cont').hidden=!(M&&M.ev.length&&replay(M).winner<0);
 }
 for(const[id,k]of[['mode','mode'],['lv','lv'],['fmt','fmt'],['beg','beg']])$(id).onclick=e=>{const b=e.target.closest('button');if(b){F[k]=k==='lv'?+b.dataset.v:b.dataset.v;drawSetup();save()}};
@@ -464,11 +521,48 @@ const step=(k,e)=>{const d=+e.target.dataset.d;if(d){F[k]=Math.max(1,Math.min(15
 $('sS').onclick=e=>step('sets',e);
 $('sL').onclick=e=>step(F.fmt==='sets'?'setLegs':'legs',e);
 for(const i of[0,1])$('n'+i).oninput=e=>{F.names[i]=e.target.value;drawSetup();save()};
+// Tallennettu nimi täyttää tyhjän kentän. Uusi painallus poistaa nimen.
+let slot=1;for(const i of[0,1])$('n'+i).addEventListener('focus',()=>slot=i);
+$('who').onclick=e=>{const b=e.target.closest('button');if(!b)return;const n=b.dataset.n,k=Log.key({name:n}),one=F.mode==='1',at=F.names.findIndex((x,i)=>(!one||!i)&&Log.key({name:x})===k);
+  if(at>=0)F.names[at]='';else{const free=one?0:F.names.findIndex(x=>!x.trim());F.names[free<0?slot:free]=n}drawSetup();save()};
 $('form').onsubmit=e=>{e.preventDefault();
-  const nm=i=>F.names[i].trim()||'Player '+(i+1),sets=F.fmt==='sets';
-  begin({players:[{name:nm(0),bot:null},F.mode==='1'?{name:LEVELS[F.lv].name,bot:F.lv}:{name:nm(1),bot:null}],sets:sets?F.sets:1,legs:sets?F.setLegs:F.legs,bySets:sets,first:F.beg==='r'?Math.floor(Math.random()*2):+F.beg})};
+  const nm=i=>{const n=Log.tidy(F.names[i]);return n?Log.names().get(Log.key({name:n}))||n:'Player '+(i+1)},sets=F.fmt==='sets';
+  if(F.mode!=='1'&&nm(0).toLowerCase()===nm(1).toLowerCase()){$('sm').textContent='Give the players different names.';return}
+  const cfg={players:[{name:nm(0),bot:null},F.mode==='1'?{name:LEVELS[F.lv].name,bot:F.lv}:{name:nm(1),bot:null}],sets:sets?F.sets:1,legs:sets?F.setLegs:F.legs,bySets:sets,first:F.beg==='r'?Math.floor(Math.random()*2):+F.beg};
+  const old=Log.open(...cfg.players.map(Log.key));if(!old){begin(cfg);return}
+  $('rt1').textContent=`${score(old)} is unfinished, last played ${day(old.u)}.`;$('ry').onclick=()=>{$('rs').close();resume(old)};$('rn').onclick=()=>{$('rs').close();begin(cfg)};$('rs').showModal()};
+const day=t=>new Date(t).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
+const score=r=>{const k=r.cfg.bySets?'sets':'legs',[a,b]=r.cfg.players;return`${a.name} ${r.s[0][k]}–${r.s[1][k]} ${b.name}`};
+function resume(r){stopBot();camReset();M={id:r.id,t:r.t,cfg:r.cfg,ev:r.ev.map(e=>({...e}))};entry=err='';S=replay(M);shown=S.P.map(p=>p.score);all('.sc').forEach((e,i)=>e.textContent=shown[i]);document.activeElement?.blur();show('game');draw();botGo();camOpen()}
+// ---------- Pelaajat ja tilastot -näkymä ----------
+const ROWS=[['Average',p=>avg(p.pts,p.darts)],['First 9 darts',p=>avg(p.p9,p.d9)],['Highest score',p=>p.hi],['180',p=>p.c180],['140–179',p=>p.c140],['100–139',p=>p.c100],['Best checkout',p=>p.co||'–'],['Shortest leg, darts',p=>p.best||'–'],['Legs won',p=>p.allLegs]];
+let H={p:null,o:null},from='setup',more=false;
+function hist(k,o,tab='setup'){H={p:k,o};from=tab;more=false;show('hs')}
+function go(p,o=null){H={p,o};more=false;drawHs();scrollTo(0,0)}
+function matches(x){return x.length?(more?x:x.slice(0,20)).map(({r,i})=>`<div class="m"><span><b>${esc(score(r))}</b><small>${day(r.u)}, ${r.w<0?'unfinished':r.w===i?'won':'lost'}, average ${avg(r.s[i].pts,r.s[i].darts)}</small></span><div>${r.w<0?`<button data-c="${r.id}">Continue</button>`:''}<button data-r="${r.id}">Delete</button></div></div>`).join('')+(x.length>20&&!more?'<button data-all>Show all matches</button>':''):''}
+const won=(a,u)=>`${a.n} ${a.n===1?'match':'matches'} played, ${a.won} won${u?`, ${u} unfinished`:''}`;
+function drawHs(){
+  const{p,o}=H,b=$('hb'),t=$('hs').querySelector('h2');
+  if(p&&o){const x=Log.of(p,o),a=Log.total(x),c=Log.total(Log.of(o,p));t.textContent='Head to head';
+    b.innerHTML=`<table class="st"><thead><tr><th>${esc(Log.name(p))}</th><th></th><th>${esc(Log.name(o))}</th></tr></thead><tbody>${[['Matches won',q=>q.won],...ROWS].map(([l,f])=>`<tr><td>${f(a)}</td><th>${l}</th><td>${f(c)}</td></tr>`).join('')}</tbody></table><h3>Matches</h3>${matches(x)||'<p class="mut">No matches.</p>'}`}
+  else if(p){const x=Log.of(p),a=Log.total(x),os=[...new Set(x.map(q=>q.o))].filter(Boolean).sort((m,n)=>m.startsWith('bot:')-n.startsWith('bot:')||(m.startsWith('bot:')?m.slice(4)-n.slice(4):0));t.textContent=Log.name(p);
+    b.innerHTML=`<table class="kv"><tbody>${[['Matches played',q=>q.n],['Won',q=>q.won],['Lost',q=>q.lost],...ROWS].map(([l,f])=>`<tr><th>${l}</th><td>${f(a)}</td></tr>`).join('')}</tbody></table>${os.length?'<h3>Opponents</h3>'+os.map(k=>{const q=Log.total(x.filter(y=>y.o===k));return`<button class="row" data-o="${esc(k)}"><b>${esc(Log.name(k))}</b><small>Average ${avg(q.pts,q.darts)}</small><i>${q.won}–${q.lost}<small>won–lost</small></i></button>`}).join(''):''}<h3>Matches</h3>${matches(x)||'<p class="mut">No matches.</p>'}`}
+  else{const n=[...Log.names()];t.textContent='Players and stats';
+    b.innerHTML=(n.length?n.map(([k,v])=>{const x=Log.of(k),a=Log.total(x);return`<button class="row" data-p="${esc(k)}"><b>${esc(v)}</b><small>${won(a,x.length-a.n)}</small><i>${avg(a.pts,a.darts)}<small>average</small></i></button>`}).join(''):'<p>No players yet. Give the players names in the menu, and their matches will be saved here.</p>')+
+    `<h3>Back up your stats</h3><p class="mut">Stats are saved in this browser on this device. Safari may clear them if you do not open the page for a week, so add the page to your home screen or save the stats to a file now and then. You can open the file on another device.</p><div class="two"><button data-save ${n.length?'':'disabled'}>Save to file</button><label class="addb">Open file<input type="file" id="f-st" aria-label="Open saved stats"></label></div><p id="hm" role="status">${Log.full()?'The browser is out of space, so the latest match was not saved. Save the stats to a file and delete old matches.':''}</p>`}
+}
+$('pls').onclick=()=>hist(null,null);
+$('hh').onclick=()=>hist(...M.cfg.players.map(Log.key),'over');
+$('hx').onclick=()=>{if(from==='over'&&H.o)show('over');else if(H.o)go(H.p);else if(H.p)go(null);else show('setup')};
+$('hb').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(d.p)go(d.p);else if(d.o)go(H.p,d.o);else if('all'in d){more=true;drawHs()}
+  else if(d.c){const r=Log.list().find(x=>x.id===d.c);if(r)resume(r)}
+  else if(d.r){if(!('sure'in d)){d.sure='';b.textContent='Delete for good?';b.classList.add('go');setTimeout(()=>{if(b.isConnected){delete d.sure;b.textContent='Delete';b.classList.remove('go')}},4000);return}
+    Log.drop(d.r);if(M&&M.id===d.r){M=null;from='setup';save()}if(H.o&&!Log.of(H.p,H.o).length)H.o=null;if(H.p&&!Log.of(H.p).length)H.p=null;drawHs()}
+  else if('save'in d){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([Log.pack()],{type:'application/json'}));a.download='findarts-stats.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),20000);$('hm').textContent='Stats saved to findarts-stats.json.'}};
+$('hb').onchange=async e=>{const f=e.target.files&&e.target.files[0];if(!f)return;let t;try{const n=Log.unpack(await f.text());t=n?`${n} ${n===1?'match':'matches'} added.`:'Everything in this file is already here.'}catch(x){t=x&&x.message==='full'?'The browser is out of space. Not all matches were added.':'The file could not be opened. Choose findarts-stats.json.'}drawHs();$('hm').textContent=t};
 $('cont').onclick=()=>{show('game');draw();botGo();camOpen()};
-function begin(cfg){stopBot();camReset();M={cfg,ev:[]};entry=err='';shown=[501,501];document.activeElement?.blur();show('game');draw();Crowd.say(['gameon'],500);botGo();camOpen()}
+function begin(cfg){try{navigator.storage?.persist?.().catch(()=>{})}catch{}stopBot();camReset();M={cfg,ev:[]};entry=err='';shown=[501,501];document.activeElement?.blur();show('game');draw();Crowd.say(['gameon'],500);botGo();camOpen()}
 
 // ---------- Peli ----------
 const avg=(p,d)=>d?(p/d*3).toFixed(1):'–';
@@ -574,7 +668,7 @@ $('skip').onclick=()=>botEnd();
 function table(){
   const t=document.createElement('table'),h=t.createTHead().insertRow(),b=t.createTBody();
   for(const x of[S.P[0].name,'',S.P[1].name]){const c=document.createElement('th');c.textContent=x;h.append(c)}
-  for(const[l,f]of[['Average',p=>avg(p.pts,p.darts)],['First 9 darts',p=>avg(p.p9,p.d9)],['Highest score',p=>p.hi],['180',p=>p.c180],['140–179',p=>p.c140],['100–139',p=>p.c100],['Best checkout',p=>p.co||'–'],['Shortest leg, darts',p=>p.best||'–'],['Legs won',p=>p.allLegs]])
+  for(const[l,f]of ROWS)
     b.insertAdjacentHTML('beforeend',`<tr><td>${f(S.P[0])}</td><th>${l}</th><td>${f(S.P[1])}</td></tr>`);
   return t.innerHTML;
 }
@@ -584,7 +678,7 @@ function drawOver(){
   $('wf').children[0].textContent=w.name+' won!';
   $('wf').children[1].textContent=S.P[0][k]+'–'+S.P[1][k];
   $('wf').children[2].textContent=M.cfg.bySets?'Sets':'Legs';
-  $('over').querySelector('table').innerHTML=table();
+  $('over').querySelector('table').innerHTML=table();$('hh').hidden=!M.cfg.players.every(Log.key);
 }
 $('stb').onclick=()=>{$('std').querySelector('table').innerHTML=table();$('std').showModal()};
 $('menu').onclick=$('menu2').onclick=()=>{stopBot();camReset();show('setup')};
